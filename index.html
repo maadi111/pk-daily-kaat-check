@@ -2,423 +2,387 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PK Daily · Kaat Check</title>
-<meta name="description" content="Check a mandi sale slip: weight cuts, commission and what you should really be paid.">
+<meta name="description" content="Check a mandi sale slip: see your sacks, what was cut, and what you should be paid.">
 <style>
-/* Layout idea: one ruled ledger page. Form entries down the page, the worked parchi beside it on wide screens. */
+/* The idea: your crop is a stack of jute sacks. Every cut takes sacks off the top. */
 :root{
-  --paper:#eef1e7;
-  --sheet:#fbfcf7;
-  --ink:#1b2330;
-  --ink-soft:#4d5868;
-  --rule:#c7d2c2;
-  --accent:#a81f2b;
-  --accent-ink:#ffffff;
-  --entry:#17468a;
-  --warn:#8a4b00;
-  --warn-bg:#fbeed3;
-  --ok:#22633a;
-  --ok-bg:#dff0e1;
-  --field:#ffffff;
-  --seg1:#17468a;
-  --seg2:#c98a1b;
-  --seg3:#7b8794;
-  --seg4:#a81f2b;
+  --bg:#eef0f6; --surface:#ffffff; --text:#000000; --soft:#585c6e; --line:#dcdee8;
+  --ink:#23308f; --ink-on:#ffffff; --ink-tint:#e4e7fa;
+  --jute:#d9a853; --jute-edge:#8c6225; --stripe:#23308f;
+  --miss:#cc1234; --miss-edge:#86081f; --cash:#8d91ab; --cash-edge:#5b5f7a;
+  --ok:#17663a;
   --font:-apple-system,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;
   --font-ur:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Noto Naskh Arabic",-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --paper:#121714;
-    --sheet:#1a211d;
-    --ink:#e7ebe1;
-    --ink-soft:#a5b0a6;
-    --rule:#33403a;
-    --accent:#e0626b;
-    --accent-ink:#1a0c0d;
-    --entry:#93b9ee;
-    --warn:#f0bd6a;
-    --warn-bg:#3a2c12;
-    --ok:#8fd3a0;
-    --ok-bg:#183322;
-    --field:#101512;
-    --seg1:#93b9ee;
-    --seg2:#e0aa45;
-    --seg3:#8b96a0;
-    --seg4:#e0626b;
-    color-scheme:dark;
+    --bg:#000000; --surface:#1c1c1e; --text:#ffffff; --soft:#a6a8b8; --line:#34343b;
+    --ink:#9aa6ff; --ink-on:#0a0f3d; --ink-tint:#262a4d;
+    --jute:#d3a250; --jute-edge:#f0ca84; --stripe:#1d2872;
+    --miss:#ff5a6e; --miss-edge:#ffb3bd; --cash:#74788f; --cash-edge:#b4b8cc;
+    --ok:#6fd996; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --paper:#121714;
-  --sheet:#1a211d;
-  --ink:#e7ebe1;
-  --ink-soft:#a5b0a6;
-  --rule:#33403a;
-  --accent:#e0626b;
-  --accent-ink:#1a0c0d;
-  --entry:#93b9ee;
-  --warn:#f0bd6a;
-  --warn-bg:#3a2c12;
-  --ok:#8fd3a0;
-  --ok-bg:#183322;
-  --field:#101512;
-  --seg1:#93b9ee;
-  --seg2:#e0aa45;
-  --seg3:#8b96a0;
-  --seg4:#e0626b;
-  color-scheme:dark;
+  --bg:#000000; --surface:#1c1c1e; --text:#ffffff; --soft:#a6a8b8; --line:#34343b;
+  --ink:#9aa6ff; --ink-on:#0a0f3d; --ink-tint:#262a4d;
+  --jute:#d3a250; --jute-edge:#f0ca84; --stripe:#1d2872;
+  --miss:#ff5a6e; --miss-edge:#ffb3bd; --cash:#74788f; --cash-edge:#b4b8cc;
+  --ok:#6fd996; color-scheme:dark;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{
-  margin:0;background:var(--paper);color:var(--ink);
-  font-family:var(--font);font-size:17px;line-height:1.45;
-}
-html[lang="ur"] body{font-family:var(--font-ur);line-height:2.15}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:17px;line-height:1.4;-webkit-font-smoothing:antialiased}
+html[lang="ur"] body{font-family:var(--font-ur);line-height:2.1}
 html[lang="ur"] input,html[lang="ur"] .n{font-family:var(--font);line-height:1.3}
+h1,h2,h3,p,ul,fieldset,legend{margin:0;padding:0;border:0}
+ul{list-style:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .n{font-variant-numeric:tabular-nums;unicode-bidi:isolate;white-space:nowrap}
-h1,h2,h3,p{margin:0}
-button,input,select{font:inherit;color:inherit}
+.hide{display:none !important}
+.soft{color:var(--soft);font-size:15px}
 
-.binding{background:var(--accent);color:var(--accent-ink)}
-.binding-in{
-  max-width:1040px;margin:0 auto;padding:14px 16px 16px;
-  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
-}
-.binding h1{font-size:24px;line-height:1.25;font-weight:700;letter-spacing:0}
-html[lang="ur"] .binding h1{line-height:1.9}
-.binding p{font-size:15px;opacity:.95;margin-top:2px;max-width:34ch}
-.lang{
-  flex:none;min-height:44px;min-width:76px;padding:0 14px;border-radius:6px;
-  background:transparent;border:1.5px solid var(--accent-ink);color:var(--accent-ink);
-  font-weight:600;cursor:pointer;font-family:var(--font-ur);line-height:1.6;
-}
+.wrap{max-width:460px;margin:0 auto;padding:0 16px 120px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand svg{width:40px;height:24px;flex:none}
+.brand h1{font-size:21px;font-weight:800;letter-spacing:-.01em;line-height:1.3}
+html[lang="ur"] .brand h1{letter-spacing:0;line-height:2}
+.lang{min-height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--surface);font-weight:600;font-family:var(--font-ur);line-height:1.6}
 html[lang="ur"] .lang{font-family:var(--font)}
 
-.page{max-width:1040px;margin:0 auto;padding:16px 16px 96px;display:grid;gap:16px}
-.note{
-  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;
-  border:1px dashed var(--ink-soft);border-radius:6px;padding:8px 12px;font-size:15px;color:var(--ink-soft);
-}
-.note.plain{border:0;padding:0;justify-content:flex-end}
-.linkbtn{
-  background:none;border:0;padding:8px 0;min-height:44px;color:var(--entry);
-  text-decoration:underline;cursor:pointer;font-weight:600;
-}
-.cols{display:grid;gap:16px;min-width:0}
-.cols>*{min-width:0}
-@media (min-width:880px){
-  .cols{grid-template-columns:minmax(0,1fr) minmax(0,400px);align-items:start}
-  .side{position:sticky;top:12px}
-  .page{padding-bottom:40px}
-  .dock{display:none !important}
-}
-.stack{display:grid;gap:16px;min-width:0}
-.stack>*{min-width:0}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:18px}
+.tabs button{background:none;border:0;border-top:4px solid var(--line);min-height:44px;padding:6px 2px 0;font-size:15px;font-weight:600;color:var(--soft);text-align:start}
+.tabs button[aria-current="step"]{border-top-color:var(--ink);color:var(--text)}
 
-/* a ledger sheet: ruled, with the red double margin line on the starting edge */
-.sheet{
-  background:var(--sheet);border:1px solid var(--rule);border-radius:4px;
-  padding:16px 14px 18px;padding-inline-start:26px;position:relative;
-  display:grid;gap:14px;
-}
-.sheet::before{
-  content:"";position:absolute;top:0;bottom:0;inset-inline-start:10px;width:4px;
-  border-inline-start:1px solid var(--accent);border-inline-end:1px solid var(--accent);opacity:.55;
-}
-.sheet h2{font-size:18px;font-weight:700;line-height:1.35}
-html[lang="ur"] .sheet h2{line-height:2}
-.sub{font-size:14.5px;color:var(--ink-soft)}
+.q{font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.02em;margin-bottom:14px}
+html[lang="ur"] .q{font-size:27px;line-height:1.9;letter-spacing:0}
+.view{display:none}
+.view.on{display:block}
+.block{margin-top:14px}
 
-.field{display:grid;gap:5px;min-width:0}
-.field label,.field .lab{font-size:15.5px;font-weight:600}
-.hint{font-size:14px;color:var(--ink-soft)}
-.err{font-size:14px;color:var(--accent);font-weight:600;display:none}
+/* grouped rows, the way a phone settings list works */
+.group{background:var(--surface);border-radius:14px;overflow:hidden}
+.group>*+*{border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;padding:6px 16px}
+.row>span:first-child,.row>label:first-child{min-width:0;flex:1 1 auto}
+.row input{border:0;background:var(--ink-tint);border-radius:10px;width:132px;flex:none;min-height:44px;padding:4px 12px;font-size:20px;font-weight:600}
+.row input.wide{width:100%;flex:1}
+input.num{direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+html[dir="rtl"] input.num{text-align:left}
+.row .unit{flex:none;color:var(--soft);font-size:15px}
+.pair{display:flex;gap:8px;align-items:center;flex:none}
+.pair input{width:82px}
+.err{display:none;color:var(--miss);font-size:14.5px;font-weight:600;padding:0 16px 10px}
 .field.bad .err{display:block}
-.field.bad input{border-color:var(--accent);border-width:2px}
-input[type="text"],select{
-  width:100%;min-height:52px;padding:8px 12px;border:1.5px solid var(--ink-soft);border-radius:6px;
-  background:var(--field);font-size:19px;
-}
-input.num{font-variant-numeric:tabular-nums;direction:ltr;text-align:start}
-html[dir="rtl"] input.num{text-align:right}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--entry);outline-offset:2px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.row2>*{min-width:0}
-.withunit{display:flex;align-items:center;gap:8px}
-.withunit input{flex:1;min-width:0}
-.withunit span{flex:none;font-size:15px;color:var(--ink-soft);min-width:2.5em}
+.field.bad input{outline:2px solid var(--miss)}
+.seg{display:inline-flex;background:var(--bg);border-radius:10px;padding:3px;flex:none}
+.seg button{border:0;background:none;border-radius:8px;min-height:38px;padding:2px 12px;font-size:14.5px;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--surface);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.stacked{padding-bottom:8px}
+.stacked .row{min-height:52px}
 
-.seg{display:inline-flex;justify-self:start;border:1.5px solid var(--ink-soft);border-radius:6px;overflow:hidden;max-width:100%}
-.seg button{
-  min-height:44px;padding:4px 14px;background:var(--field);border:0;cursor:pointer;font-size:15.5px;font-weight:600;
-}
-.seg button+button{border-inline-start:1.5px solid var(--ink-soft)}
-.seg button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+.crops{display:flex;flex-wrap:wrap;gap:8px}
+.crops label{position:relative}
+.crops input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.crops span{display:block;min-height:44px;padding:9px 16px;border-radius:22px;background:var(--surface);font-weight:600;font-size:16px}
+html[lang="ur"] .crops span{padding-block:2px}
+.crops input:checked+span{background:var(--ink);color:var(--ink-on)}
+.crops input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
 
-/* the worked parchi */
-.parchi{border-top:6px solid var(--accent)}
-.lines{display:grid;gap:0;margin:0;padding:0;list-style:none}
-.lines li{
-  display:flex;justify-content:space-between;align-items:baseline;gap:12px;
-  padding:7px 0;border-bottom:1px solid var(--rule);font-size:16px;
-}
+/* sacks */
+.pile{display:block;width:100%;height:auto;direction:ltr}
+.godown{padding:4px 8px 0}
+.godown .ground{height:5px;border-radius:3px;background:var(--line)}
+.godown p{text-align:center;padding:6px 0 0}
+.sk-body{fill:var(--sf);stroke:var(--se);stroke-width:1.2;stroke-linejoin:round;stroke-dasharray:var(--sd,none)}
+.sk-stripe{fill:none;stroke:var(--ss);stroke-width:1.6;stroke-linecap:round}
+.k-paid{--sf:var(--jute);--se:var(--jute-edge);--ss:var(--stripe)}
+.k-miss{--sf:var(--miss);--se:var(--miss-edge);--ss:#ffffff}
+.k-cash{--sf:var(--cash);--se:var(--cash-edge);--ss:#ffffff}
+.k-weight{--sf:transparent;--se:var(--jute-edge);--ss:transparent;--sd:3 2.5}
+
+.head{font-size:34px;line-height:1.12;font-weight:800;letter-spacing:-.025em}
+html[lang="ur"] .head{font-size:28px;line-height:1.9;letter-spacing:0}
+.head.short{color:var(--miss)}
+.head.ok{color:var(--ok)}
+.sackline{font-size:17px;margin-top:8px}
+.sheet{background:var(--surface);border-radius:18px;padding:16px 12px 8px;margin-top:14px}
+.legend{margin-top:8px}
+.legend li{display:grid;grid-template-columns:34px 1fr auto;align-items:center;column-gap:10px;padding:8px 4px}
+.legend li+li{border-top:1px solid var(--line)}
+.legend svg{width:34px;height:19px}
+.legend .amt{text-align:end;font-weight:700}
+.legend small{display:block;color:var(--soft);font-size:14px;line-height:1.4}
+html[lang="ur"] .legend small{line-height:1.9}
+.stat{font-size:22px;font-weight:800;flex:none}
+
+.note{border-radius:14px;padding:14px 16px;background:var(--surface);border:2px solid var(--line)}
+.note.short{border-color:var(--miss)}
+.note.ok{border-color:var(--ok)}
+.note strong{display:block;margin:4px 0}
+.note h3{font-size:17px}
+
+details>summary{list-style:none;cursor:pointer;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;font-weight:600}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:"+";font-size:24px;font-weight:400;color:var(--ink);flex:none;font-family:var(--font)}
+details[open]>summary::after{content:"\2212"}
+.lines li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 16px;border-top:1px dashed var(--line)}
 .lines li span:first-child{min-width:0}
-.lines li .n{color:var(--entry);font-weight:600}
-.lines li.key{font-weight:700}
-.total{
-  display:grid;gap:2px;padding-top:10px;border-top:3px double var(--ink);
-}
-.total .cap{font-size:15.5px;font-weight:600}
-.total .big{font-size:34px;line-height:1.15;font-weight:800;color:var(--entry);font-family:var(--font)}
-.total .words{font-size:14.5px;color:var(--ink-soft)}
-.verdict{border-radius:6px;padding:12px 14px;display:grid;gap:4px;border:2px solid transparent}
-.verdict strong{font-size:19px;line-height:1.35}
-html[lang="ur"] .verdict strong{line-height:2}
-.verdict.short{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
-.verdict.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
-.verdict.wait{border:1px dashed var(--ink-soft);color:var(--ink-soft)}
-.verdict p{font-size:15px}
-.rate{display:grid;gap:2px;font-size:16px}
-.rate b{font-size:20px;color:var(--entry);font-family:var(--font)}
+.lines li.key{font-weight:800}
+.prose{padding:4px 16px 14px;display:grid;gap:10px;font-size:15px;color:var(--soft);border-top:1px solid var(--line)}
+.prose a{color:var(--ink);overflow-wrap:anywhere}
 
-.bar{display:flex;height:26px;border-radius:4px;overflow:hidden;border:1px solid var(--rule);background:var(--field)}
-.bar i{display:block;height:100%;min-width:0}
-.bar i+i{border-inline-start:2px solid var(--sheet)}
-.legend{display:grid;gap:4px;margin:0;padding:0;list-style:none;font-size:15px}
-.legend li{display:flex;align-items:baseline;gap:8px}
-.legend li span:nth-child(2){flex:1;min-width:0}
-.sw{flex:none;width:12px;height:12px;border-radius:2px;align-self:center}
-.c1{background:var(--seg1)}.c2{background:var(--seg2)}.c3{background:var(--seg3)}.c4{background:var(--seg4)}
-
-.btn{
-  min-height:52px;padding:8px 18px;border-radius:6px;border:0;cursor:pointer;font-weight:700;font-size:17px;
-  background:var(--accent);color:var(--accent-ink);
-}
-.btn.quiet{background:transparent;color:var(--ink);border:1.5px solid var(--ink-soft)}
-.btns{display:flex;flex-wrap:wrap;gap:10px}
-.btns .btn{flex:1 1 150px}
-.msg{font-size:15px;color:var(--ok);font-weight:600;min-height:1.4em}
-#copyBox{
-  width:100%;min-height:150px;border:1.5px solid var(--ink-soft);border-radius:6px;background:var(--field);
-  color:var(--ink);font:inherit;font-size:15px;padding:10px;display:none;
-}
+.btns{display:flex;gap:10px;margin-top:10px}
+.btn{flex:1;min-height:52px;border:0;border-radius:14px;padding:6px 18px;font-weight:700;background:var(--ink);color:var(--ink-on)}
+.btn.quiet{background:var(--ink-tint);color:var(--text)}
+.link{background:none;border:0;min-height:44px;padding:4px 0;color:var(--ink);font-weight:600}
+.examplebar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.msg{min-height:1.5em;font-weight:600;font-size:15px;padding-top:6px}
+#copyBox{width:100%;min-height:170px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text);font:inherit;font-size:15px;padding:12px;display:none}
 #copyBox.show{display:block}
 
-.saved{display:grid;gap:10px;margin:0;padding:0;list-style:none}
-.saved li{display:grid;gap:4px;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+.saved li{padding:10px 16px}
+.saved li+li{border-top:1px solid var(--line)}
 .saved .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .saved .top b{min-width:0;overflow-wrap:anywhere}
-.saved .meta{font-size:14px;color:var(--ink-soft)}
-.cmp{display:flex;align-items:center;gap:8px}
-.cmp .track{flex:1;height:14px;background:var(--field);border:1px solid var(--rule);border-radius:3px;overflow:hidden;min-width:0}
-.cmp .track i{display:block;height:100%;background:var(--seg3)}
-.cmp.best .track i{background:var(--seg1)}
-.cmp .n{font-weight:700;color:var(--entry)}
-.tag{font-size:13px;font-weight:700;color:var(--ok);background:var(--ok-bg);border-radius:3px;padding:1px 6px;flex:none}
-.del{background:none;border:1.5px solid var(--ink-soft);border-radius:6px;min-height:40px;padding:2px 12px;cursor:pointer;font-size:14.5px;flex:none}
+.saved .del{background:none;border:0;min-height:44px;color:var(--miss);font-weight:600;font-size:15px}
+.saved .cmp{display:flex;align-items:center;gap:10px}
+.saved .track{flex:1;height:10px;border-radius:5px;background:var(--bg);overflow:hidden;min-width:0}
+.saved .track i{display:block;height:100%;background:var(--cash)}
+.saved .best .track i{background:var(--jute)}
+.saved .tag{font-size:14px;font-weight:700;color:var(--ok);flex:none}
 
-.src{font-size:14.5px;color:var(--ink-soft);display:grid;gap:8px}
-.src a{color:var(--entry);overflow-wrap:anywhere}
-.src ul{margin:0;padding-inline-start:20px;display:grid;gap:6px}
+.bar{position:fixed;inset-inline:0;bottom:0;z-index:5;background:var(--surface);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.bar-in{max-width:428px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar .sum{min-width:0}
+.bar .sum span{display:block;font-size:13.5px;color:var(--soft);line-height:1.4}
+html[lang="ur"] .bar .sum span{line-height:1.9}
+.bar .sum b{font-size:22px;font-family:var(--font)}
+.bar .btn{flex:none;min-width:128px}
+.bar.result .sum{display:none}
+.bar.result .btn{flex:1}
 
-.dock{
-  position:fixed;inset-inline:0;bottom:0;z-index:5;background:var(--ink);color:var(--sheet);
-  display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;
-  border:0;width:100%;min-height:60px;cursor:pointer;text-align:start;
+@media (min-width:920px){
+  .wrap{max-width:1000px;padding-bottom:40px}
+  .cols{display:grid;grid-template-columns:420px minmax(0,1fr);gap:40px;align-items:start}
+  .tabs{grid-template-columns:repeat(3,1fr)}
+  .tabs .t-result{display:none}
+  .view.v-result{display:block}
+  .bar{position:static;border:0;border-radius:14px;margin-top:16px;padding:10px 14px}
+  .bar.result{display:none}
 }
-.dock span:first-child{font-size:14.5px;min-width:0}
-.dock b{font-size:22px;font-family:var(--font);flex:none}
-html[dir="rtl"] .total .big,html[dir="rtl"] .rate b{text-align:right}
-.hide{display:none !important}
 </style>
 </head>
 <body>
-<header class="binding">
-  <div class="binding-in">
-    <div>
-      <h1 data-t="title">Kaat Check</h1>
-      <p data-t="tag">Check your mandi parchi before you take the money.</p>
-    </div>
-    <button type="button" class="lang" id="langBtn" aria-label="Switch language">اردو</button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="sack" viewBox="0 0 44 24">
+    <path class="sk-body" d="M6 4Q22 .5 38 4Q42 6 41.6 12Q42 18 38 20Q22 23.5 6 20Q2 18 2.4 12Q2 6 6 4ZM6 4L1.2 1.4L3.4 7ZM38 20L42.8 22.6L40.6 17Z"/>
+    <path class="sk-stripe" d="M9 10Q22 8.4 35 10M9 14.6Q22 13 35 14.6"/>
+  </symbol>
+</svg>
+
+<div class="wrap">
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 44 24" aria-hidden="true"><use href="#sack" class="k-paid"/></svg>
+    <h1 data-t="title">Kaat Check</h1>
   </div>
+  <button type="button" class="lang" id="langBtn" aria-label="Switch language">اردو</button>
 </header>
 
-<main class="page">
-  <div class="note" id="exampleNote">
-    <span id="exampleText" data-t="exampleNote">These are example figures. Type your own parchi over them.</span>
-    <button type="button" class="linkbtn" id="clearBtn" data-t="clear">Clear all</button>
-  </div>
+<div class="cols">
+<form id="form" novalidate autocomplete="off">
+  <nav class="tabs" id="tabs">
+    <button type="button" data-go="1" data-t="tabLot">Crop</button>
+    <button type="button" data-go="2" data-t="tabCuts">Cuts</button>
+    <button type="button" data-go="3" data-t="tabPaid">Paid</button>
+    <button type="button" class="t-result" data-go="4" data-t="tabResult">Result</button>
+  </nav>
 
-  <div class="cols">
-    <form class="stack" id="form" novalidate autocomplete="off">
-      <section class="sheet" aria-labelledby="h1s">
-        <h2 id="h1s" data-t="s1">1. Your lot</h2>
-        <div class="field">
-          <label for="crop" data-t="crop">Crop</label>
-          <select id="crop">
-            <option value="paddy" data-t="cropPaddy">Paddy (munji)</option>
-            <option value="wheat" data-t="cropWheat">Wheat</option>
-            <option value="cotton" data-t="cropCotton">Cotton (phutti)</option>
-            <option value="maize" data-t="cropMaize">Maize</option>
-            <option value="other" data-t="cropOther">Other crop</option>
-          </select>
-        </div>
-        <div class="field" id="f-bags">
-          <label for="bags" data-t="bags">Number of bags</label>
-          <input class="num" type="text" inputmode="numeric" id="bags">
-          <span class="err" data-t="errNum">Type a number only, for example 50.</span>
-        </div>
-        <div class="field" id="f-gross">
-          <span class="lab" id="grossLab" data-t="gross">Total weight on the scale</span>
-          <div class="seg" role="group" aria-labelledby="grossLab">
-            <button type="button" id="unitKg" aria-pressed="true" data-t="inKg">in kg</button>
-            <button type="button" id="unitMd" aria-pressed="false" data-t="inMaund">in maund</button>
-          </div>
-          <div id="grossKgWrap" class="withunit">
-            <input class="num" type="text" inputmode="decimal" id="grossKg" aria-labelledby="grossLab">
-            <span data-t="kg">kg</span>
-          </div>
-          <div id="grossMdWrap" class="row2 hide">
-            <div class="withunit"><input class="num" type="text" inputmode="decimal" id="grossMd" aria-label="maund"><span data-t="maund">maund</span></div>
-            <div class="withunit"><input class="num" type="text" inputmode="decimal" id="grossMdKg" aria-label="kg"><span data-t="kg">kg</span></div>
-          </div>
-          <span class="hint" data-t="grossHint">1 maund = 40 kg.</span>
-          <span class="err" data-t="errNum">Type a number only, for example 50.</span>
-        </div>
-        <div class="field" id="f-rate">
-          <label for="rate" data-t="rate">Rate per 40 kg (Rs)</label>
-          <input class="num" type="text" inputmode="decimal" id="rate">
-          <span class="err" data-t="errNum">Type a number only, for example 50.</span>
-        </div>
-      </section>
+  <section class="view" data-view="1" aria-labelledby="q1">
+    <div class="examplebar">
+      <span class="soft" id="exampleText" data-t="exampleNote">These are example figures.</span>
+      <button type="button" class="link" id="clearBtn" data-t="clear">Clear all</button>
+    </div>
+    <h2 class="q" id="q1" data-t="q1">What did you sell?</h2>
+    <fieldset class="crops" id="crops" aria-labelledby="q1">
+      <label><input type="radio" name="crop" value="paddy"><span data-t="cropPaddy">Paddy (munji)</span></label>
+      <label><input type="radio" name="crop" value="wheat"><span data-t="cropWheat">Wheat</span></label>
+      <label><input type="radio" name="crop" value="cotton"><span data-t="cropCotton">Cotton (phutti)</span></label>
+      <label><input type="radio" name="crop" value="maize"><span data-t="cropMaize">Maize</span></label>
+      <label><input type="radio" name="crop" value="other"><span data-t="cropOther">Other crop</span></label>
+    </fieldset>
 
-      <section class="sheet" aria-labelledby="h2s">
-        <h2 id="h2s" data-t="s2">2. Cuts written on the parchi</h2>
-        <p class="sub" data-t="s2sub">Leave a box empty if that cut was not made.</p>
-        <div class="field" id="f-bagKg">
-          <label for="bagKg" data-t="bagKg">Empty bag weight (bardana), per bag</label>
-          <div class="withunit"><input class="num" type="text" inputmode="decimal" id="bagKg"><span data-t="kg">kg</span></div>
-          <span class="err" data-t="errNum">Type a number only, for example 50.</span>
-        </div>
-        <div class="field" id="f-kaat">
-          <label for="kaat" data-t="kaat">Weight cut for moisture or dirt (kaat)</label>
-          <div class="seg" role="group" aria-label="kaat unit">
-            <button type="button" id="kaatPer" aria-pressed="true" data-t="per40">kg per 40 kg</button>
-            <button type="button" id="kaatTot" aria-pressed="false" data-t="totalKg">total kg</button>
-          </div>
-          <div class="withunit"><input class="num" type="text" inputmode="decimal" id="kaat"><span data-t="kg">kg</span></div>
-          <span class="err" data-t="errNum">Type a number only, for example 50.</span>
-        </div>
-        <div class="row2">
-          <div class="field" id="f-comm">
-            <label for="comm" data-t="comm">Commission (arhat) %</label>
-            <input class="num" type="text" inputmode="decimal" id="comm">
-            <span class="err" data-t="errPct">Type a number from 0 to 100.</span>
-          </div>
-          <div class="field" id="f-lab">
-            <label for="lab" data-t="lab">Labour per bag (Rs)</label>
-            <input class="num" type="text" inputmode="decimal" id="lab">
-            <span class="err" data-t="errNum">Type a number only, for example 50.</span>
-          </div>
-        </div>
-        <div class="field" id="f-other">
-          <label for="other" data-t="other">Other cuts (Rs)</label>
-          <input class="num" type="text" inputmode="decimal" id="other">
-          <span class="hint" data-t="otherHint">Market fee, weighing fee and the like. Do not add an advance you are paying back.</span>
-          <span class="err" data-t="errNum">Type a number only, for example 50.</span>
-        </div>
-      </section>
+    <div class="godown block" aria-hidden="true">
+      <div id="pile1"></div>
+      <div class="ground"></div>
+      <p class="soft" id="pileNote"></p>
+    </div>
 
-      <section class="sheet" aria-labelledby="h3s">
-        <h2 id="h3s" data-t="s3">3. What you were paid</h2>
-        <div class="field" id="f-paid">
-          <label for="paid" data-t="paid">Amount paid or offered (Rs)</label>
-          <input class="num" type="text" inputmode="decimal" id="paid">
-          <span class="hint" data-t="paidHint">Leave empty if you have not been paid yet.</span>
-          <span class="err" data-t="errNum">Type a number only, for example 50.</span>
+    <div class="group block">
+      <div class="field" id="f-bags">
+        <div class="row"><label for="bags" data-t="bags">Number of bags</label><input class="num" type="text" inputmode="numeric" id="bags"></div>
+        <p class="err" data-t="errNum"></p>
+      </div>
+      <div class="field stacked" id="f-gross">
+        <div class="row">
+          <span id="grossLab" data-t="gross">Total weight on the scale</span>
+          <span class="seg" role="group" aria-labelledby="grossLab">
+            <button type="button" id="unitKg" data-t="kg">kg</button><button type="button" id="unitMd" data-t="maund">maund</button>
+          </span>
         </div>
-      </section>
+        <div class="row" id="grossKgWrap"><input class="num wide" type="text" inputmode="decimal" id="grossKg" aria-labelledby="grossLab"><span class="unit" data-t="kg">kg</span></div>
+        <div class="row hide" id="grossMdWrap">
+          <input class="num wide" type="text" inputmode="decimal" id="grossMd" aria-label="maund"><span class="unit" data-t="maund">maund</span>
+          <input class="num wide" type="text" inputmode="decimal" id="grossMdKg" aria-label="kg"><span class="unit" data-t="kg">kg</span>
+        </div>
+        <p class="err" data-t="errNum"></p>
+      </div>
+      <div class="field" id="f-rate">
+        <div class="row"><label for="rate" data-t="rate">Rate per 40 kg (Rs)</label><input class="num" type="text" inputmode="decimal" id="rate"></div>
+        <p class="err" data-t="errNum"></p>
+      </div>
+    </div>
+    <p class="soft block" data-t="grossHint">1 maund = 40 kg.</p>
+  </section>
 
-      <section class="sheet" aria-labelledby="h4s">
-        <h2 id="h4s" data-t="s4">4. Is the moisture cut fair?</h2>
-        <p class="sub" data-t="s4sub">Only if the buyer cut weight for moisture and told you the meter reading.</p>
-        <div class="row2">
-          <div class="field" id="f-mRead">
-            <label for="mRead" data-t="mRead">Meter reading %</label>
-            <input class="num" type="text" inputmode="decimal" id="mRead">
-            <span class="err" data-t="errMoist">Type a number below 100.</span>
-          </div>
-          <div class="field" id="f-mLimit">
-            <label for="mLimit" data-t="mLimit">Allowed moisture %</label>
-            <input class="num" type="text" inputmode="decimal" id="mLimit">
-            <span class="err" data-t="errMoist">Type a number below 100.</span>
-          </div>
+  <section class="view" data-view="2" aria-labelledby="q2">
+    <h2 class="q" id="q2" data-t="q2">What did they cut?</h2>
+    <p class="soft" data-t="s2sub">Leave a box empty if that cut was not made.</p>
+    <div class="group block">
+      <div class="field" id="f-bagKg">
+        <div class="row"><label for="bagKg" data-t="bagKg">Empty bag weight, per bag</label><input class="num" type="text" inputmode="decimal" id="bagKg"><span class="unit" data-t="kg">kg</span></div>
+        <p class="err" data-t="errNum"></p>
+      </div>
+      <div class="field stacked" id="f-kaat">
+        <div class="row"><label for="kaat" data-t="kaat">Weight cut for moisture or dirt (kaat)</label></div>
+        <div class="row">
+          <span class="seg" role="group" aria-label="kaat">
+            <button type="button" id="kaatPer" data-t="per40">kg per 40 kg</button><button type="button" id="kaatTot" data-t="totalKg">total kg</button>
+          </span>
+          <input class="num" type="text" inputmode="decimal" id="kaat">
         </div>
-        <span class="hint" data-t="mLimitHint">22% was the limit set for paddy in Tando Muhammad Khan in the 2025 season. Use the limit agreed in your own area.</span>
-        <div class="verdict wait" id="moistOut" aria-live="polite"></div>
-      </section>
-    </form>
+        <p class="err" data-t="errNum"></p>
+      </div>
+      <div class="field" id="f-comm">
+        <div class="row"><label for="comm" data-t="comm">Commission (arhat) %</label><input class="num" type="text" inputmode="decimal" id="comm"></div>
+        <p class="err" data-t="errPct"></p>
+      </div>
+      <div class="field" id="f-lab">
+        <div class="row"><label for="lab" data-t="lab">Labour per bag (Rs)</label><input class="num" type="text" inputmode="decimal" id="lab"></div>
+        <p class="err" data-t="errNum"></p>
+      </div>
+      <div class="field" id="f-other">
+        <div class="row"><label for="other" data-t="other">Other cuts (Rs)</label><input class="num" type="text" inputmode="decimal" id="other"></div>
+        <p class="err" data-t="errNum"></p>
+      </div>
+    </div>
+    <p class="soft block" data-t="otherHint"></p>
 
-    <div class="stack side">
-      <section class="sheet parchi" id="result" aria-labelledby="hr" aria-live="polite">
-        <h2 id="hr" data-t="resTitle">Your parchi, worked out</h2>
-        <ul class="lines" id="lines"></ul>
-        <div class="total">
-          <span class="cap" data-t="shouldGet">You should receive</span>
-          <span class="big n" id="netBig" dir="ltr">Rs 0</span>
-          <span class="words" id="netWords"></span>
+    <details class="group block" id="moistBox">
+      <summary data-t="moistTitle">Check the moisture cut</summary>
+      <div>
+        <p class="soft" style="padding:10px 16px" data-t="s4sub"></p>
+        <div class="field" id="f-mRead">
+          <div class="row"><label for="mRead" data-t="mRead">Meter reading %</label><input class="num" type="text" inputmode="decimal" id="mRead"></div>
+          <p class="err" data-t="errMoist"></p>
         </div>
-        <div class="verdict wait" id="verdict"></div>
-        <div class="rate" id="rateBox"></div>
-        <div class="field">
-          <span class="lab" data-t="chartTitle">Where the value of your crop went</span>
-          <div class="bar" id="bar" role="img" aria-label="share of crop value"></div>
-          <ul class="legend" id="legend"></ul>
+        <div class="field" id="f-mLimit">
+          <div class="row"><label for="mLimit" data-t="mLimit">Allowed moisture %</label><input class="num" type="text" inputmode="decimal" id="mLimit"></div>
+          <p class="err" data-t="errMoist"></p>
         </div>
-        <div class="msg" id="warnMsg"></div>
-      </section>
+        <p class="soft" style="padding:10px 16px" data-t="mLimitHint"></p>
+      </div>
+    </details>
+  </section>
 
-      <section class="sheet" aria-labelledby="h5s">
-        <h2 id="h5s" data-t="s5">Keep it and compare buyers</h2>
-        <div class="field">
-          <label for="buyer" data-t="buyer">Buyer or mill name</label>
-          <input type="text" id="buyer" maxlength="40">
-        </div>
-        <div class="btns">
-          <button type="button" class="btn" id="saveBtn" data-t="save">Save this sale</button>
-          <button type="button" class="btn quiet" id="copyBtn" data-t="copy">Copy summary</button>
-        </div>
-        <div class="msg" id="saveMsg" aria-live="polite"></div>
-        <textarea id="copyBox" readonly aria-label="summary text"></textarea>
-        <h3 class="lab" data-t="savedTitle" style="font-size:16px">Saved sales</h3>
-        <p class="sub" id="savedEmpty" data-t="savedEmpty">Nothing saved yet. Save two or more sales to see which buyer gave the best real rate.</p>
-        <ul class="saved" id="savedList"></ul>
-        <p class="sub" data-t="storeNote">Saved sales stay on this phone only. Nothing is sent anywhere.</p>
-      </section>
+  <section class="view" data-view="3" aria-labelledby="q3">
+    <h2 class="q" id="q3" data-t="q3">What did they pay you?</h2>
+    <div class="group">
+      <div class="field" id="f-paid">
+        <div class="row"><label for="paid" data-t="paid">Amount paid or offered (Rs)</label><input class="num" type="text" inputmode="decimal" id="paid"></div>
+        <p class="err" data-t="errNum"></p>
+      </div>
+    </div>
+    <p class="soft block" data-t="paidHint"></p>
+  </section>
 
-      <section class="sheet src" aria-labelledby="h6s">
-        <h2 id="h6s" data-t="srcTitle" style="color:var(--ink)">How this works, and its limits</h2>
-        <p data-t="src1">This page only does arithmetic on the figures you type. It does not know the rules of your mandi and it is not legal advice.</p>
-        <p data-t="src2">Order of the sums: scale weight, minus empty bags, minus kaat, times the rate. Commission is taken as a percent of that value. Then labour and other cuts are taken off.</p>
-        <p data-t="src3">Moisture check: weight after drying = weight × (100 − reading) ÷ (100 − allowed). A meter can be wrong or badly set, so ask to see the reading yourself.</p>
-        <ul>
-          <li><span data-t="srcA">Drying formula: IRRI Rice Knowledge Bank, as given by Agriculture Institute</span> · <a href="https://agriculture.institute/paddy-processing/wet-dry-basis-moisture-content-grains" rel="noopener">agriculture.institute</a></li>
-          <li><span data-t="srcB">22% limit in Tando Muhammad Khan and cuts of 4 to 5 kg per 40 kg: Dawn, 13 October 2025</span> · <a href="https://www.dawn.com/news/1948408" rel="noopener">dawn.com/news/1948408</a></li>
-        </ul>
-        <p data-t="srcDate">Figures looked up on 27 December 2026. Every figure on this page can be changed.</p>
-      </section>
+  <div class="bar" id="navBar">
+    <div class="bar-in">
+      <div class="sum"><span data-t="shouldGet">You should receive</span><b class="n" id="dockNet" dir="ltr">Rs 0</b></div>
+      <button type="button" class="btn" id="nextBtn">Next</button>
     </div>
   </div>
-</main>
+</form>
 
-<button type="button" class="dock" id="dock">
-  <span data-t="shouldGet">You should receive</span>
-  <b class="n" id="dockNet" dir="ltr">Rs 0</b>
-</button>
+<main class="view v-result" data-view="4">
+  <div id="badNote" class="note short hide" style="margin-bottom:14px">
+    <span data-t="badBox"></span> <button type="button" class="link" id="fixBtn" data-t="fixIt">Fix it</button>
+  </div>
+  <div aria-live="polite">
+    <h2 class="head" id="head"></h2>
+    <p class="sackline" id="sackLine"></p>
+  </div>
+
+  <div class="sheet" id="pileSheet">
+    <div class="godown"><div id="pile2" role="img"></div><div class="ground"></div></div>
+    <p class="soft" id="pileNote2" style="text-align:center;padding-top:6px"></p>
+    <ul class="legend" id="legend"></ul>
+    <p class="msg" id="warnMsg" style="color:var(--miss)"></p>
+  </div>
+
+  <div class="group block" id="facts">
+    <div class="row"><span data-t="shouldGet">You should receive</span><span class="stat n" id="netBig" dir="ltr">Rs 0</span></div>
+    <div class="row"><span><span data-t="realRate"></span><br><span class="soft" id="toldRate"></span></span><span class="stat n" id="realBig" dir="ltr">Rs 0</span></div>
+  </div>
+
+  <div class="block" id="moistWrap">
+    <div class="note hide" id="moistOut" aria-live="polite"></div>
+    <button type="button" class="link" id="askMoist" data-t="askMoist"></button>
+  </div>
+
+  <details class="group block">
+    <summary data-t="showSum">Show the sum line by line</summary>
+    <ul class="lines" id="lines"></ul>
+  </details>
+
+  <div class="block">
+    <div class="group">
+      <div class="row"><label for="buyer" data-t="buyer">Buyer or mill name</label><input type="text" id="buyer" maxlength="40" style="width:150px"></div>
+    </div>
+    <div class="btns">
+      <button type="button" class="btn" id="saveBtn" data-t="save">Save this sale</button>
+      <button type="button" class="btn quiet" id="copyBtn" data-t="copy">Copy summary</button>
+    </div>
+    <p class="msg" id="saveMsg" aria-live="polite"></p>
+    <textarea id="copyBox" readonly aria-label="summary"></textarea>
+  </div>
+
+  <h3 class="block" data-t="savedTitle" style="font-size:20px;margin-bottom:8px">Saved sales</h3>
+  <p class="soft" id="savedEmpty" data-t="savedEmpty"></p>
+  <ul class="group saved hide" id="savedList"></ul>
+  <p class="soft" data-t="storeNote" style="margin-top:8px"></p>
+
+  <details class="group block">
+    <summary data-t="srcTitle">How this works, and its limits</summary>
+    <div class="prose">
+      <p data-t="src1"></p>
+      <p data-t="src2"></p>
+      <p data-t="src3"></p>
+      <p><span data-t="srcA"></span><br><a href="https://agriculture.institute/paddy-processing/wet-dry-basis-moisture-content-grains" rel="noopener">agriculture.institute</a></p>
+      <p><span data-t="srcB"></span><br><a href="https://www.dawn.com/news/1948408" rel="noopener">dawn.com/news/1948408</a></p>
+      <p data-t="srcDate"></p>
+    </div>
+  </details>
+</main>
+</div>
+</div>
 
 <script>
 "use strict";
@@ -579,12 +543,70 @@ KC.lakh = function(n){
 };
 window.KC = KC;
 
+Object.assign(T.en, {
+  tabLot:"Crop", tabCuts:"Cuts", tabPaid:"Paid", tabResult:"Result",
+  q1:"What did you sell?", q2:"What did they cut?", q3:"What did they pay you?",
+  next:"Next", seeResult:"See result", change:"Change figures", newSale:"New sale",
+  exampleNote:"These are example figures.", bagKg:"Empty bag weight, per bag", moistTitle:"Check the moisture cut",
+  hShort:"You are {x} short", hOk:"You were paid the full amount", hOver:"You got {x} extra", hDue:"You should get {x}", hEmpty:"Add your bags, weight and rate",
+  sackPaid:"Of your {n} sacks, you got money for {p}.", sackDue:"Of your {n} sacks, you should get money for {p}.",
+  pileEach:"Each sack drawn stands for {k} of your sacks.", pileWhole:"The stack stands for your whole crop.", pileEmpty:"Your sacks will stack up here.",
+  lgPaid:"Paid to you", lgDue:"Due to you", lgWeight:"Cut as weight", lgCash:"Cut as money", lgMissing:"Missing",
+  lgWeightSub:"Empty bags and kaat", lgCashSub:"Commission, labour, other", lgMissingSub:"Not explained by the parchi",
+  sacks:"sacks", showSum:"Show the sum line by line", askMoist:"Check if the moisture cut was fair",
+  badBox:"One box has something that is not a valid number.", fixIt:"Fix it"
+});
+Object.assign(T.ur, {
+  tabLot:"مال", tabCuts:"کٹوتی", tabPaid:"رقم", tabResult:"حساب",
+  q1:"آپ نے کیا بیچا؟", q2:"انہوں نے کیا کاٹا؟", q3:"آپ کو کتنے پیسے ملے؟",
+  next:"آگے", seeResult:"حساب دیکھیں", change:"ہندسے بدلیں", newSale:"نیا سودا",
+  exampleNote:"یہ مثال کے ہندسے ہیں۔", bagKg:"خالی بوری کا وزن، فی بوری", moistTitle:"نمی کی کاٹ جانچیں",
+  hShort:"آپ کو {x} کم ملے", hOk:"آپ کو پوری رقم ملی", hOver:"آپ کو {x} زیادہ ملے", hDue:"آپ کو {x} ملنا چاہیے", hEmpty:"بوریاں، وزن اور ریٹ لکھیں",
+  sackPaid:"آپ کی {n} بوریوں میں سے {p} کے پیسے ملے۔", sackDue:"آپ کی {n} بوریوں میں سے {p} کے پیسے بنتے ہیں۔",
+  pileEach:"تصویر کی ہر بوری آپ کی {k} بوریوں کے برابر ہے۔", pileWhole:"یہ ڈھیر آپ کے پورے مال کو ظاہر کرتا ہے۔", pileEmpty:"آپ کی بوریاں یہاں نظر آئیں گی۔",
+  lgPaid:"آپ کو ملا", lgDue:"آپ کا حق", lgWeight:"وزن میں کٹا", lgCash:"پیسوں میں کٹا", lgMissing:"غائب",
+  lgWeightSub:"خالی بوریاں اور کاٹ", lgCashSub:"کمیشن، مزدوری، دیگر", lgMissingSub:"پرچی میں اس کا حساب نہیں",
+  sacks:"بوریاں", showSum:"پورا حساب سطر بہ سطر دیکھیں", askMoist:"دیکھیں کیا نمی کی کاٹ ٹھیک تھی",
+  badBox:"ایک خانے میں لکھا ہوا ہندسہ درست نہیں۔", fixIt:"ٹھیک کریں"
+});
+
+/* ---------- the sack stack ---------- */
+/* Shares of N sacks, listed bottom first. Cuts come off the top of the stack. */
+function pileSvg(n, parts){
+  var count = Math.ceil(n - 1e-9);
+  if (count < 1) return "";
+  var cols = Math.min(8, Math.max(3, Math.round(Math.sqrt(count * 1.6))));
+  var places = [], left = count, row = 0;
+  while (left > 0){
+    var width = row % 2 ? cols - 1 : cols, here = Math.min(width, left);
+    var x0 = (352 - here * 44) / 2;
+    if (here === width) x0 = (352 - width * 44) / 2;
+    for (var i = 0; i < here; i++) places.push({x:x0 + i * 44, row:row});
+    left -= here; row++;
+  }
+  var h = row * 21 + 5, out = "";
+  places.forEach(function(p, i){
+    var y = h - 24 - p.row * 21, from = i, acc = 0, top = i + 1;
+    parts.forEach(function(s){
+      var a = Math.max(from, acc), b = Math.min(top, acc + s.n);
+      acc += s.n;
+      if (b - a <= 0.02) return;
+      var f0 = a - i, f1 = b - i;
+      out += '<svg x="' + (p.x + f0 * 44).toFixed(2) + '" y="' + y + '" width="' + ((f1 - f0) * 44).toFixed(2) + '" height="24" viewBox="' + (f0 * 44).toFixed(2) + ' 0 ' + ((f1 - f0) * 44).toFixed(2) + ' 24"><use href="#sack" width="44" height="24" class="k-' + s.k + '"/></svg>';
+    });
+  });
+  return '<svg class="pile" viewBox="0 0 352 ' + h + '" aria-hidden="true">' + out + '</svg>';
+}
+var MAXDRAW = 60;
+
 /* ---------- state ---------- */
 var EXAMPLE = {crop:"paddy", bags:"50", unit:"kg", grossKg:"3250", grossMd:"", grossMdKg:"", rate:"2900",
   bagKg:"1", kaatMode:"per40", kaat:"3", comm:"2", lab:"20", other:"", paid:"205000", mRead:"26", mLimit:"22", buyer:""};
 var BLANK = {crop:"paddy", bags:"", unit:"kg", grossKg:"", grossMd:"", grossMdKg:"", rate:"",
   bagKg:"", kaatMode:"per40", kaat:"", comm:"", lab:"", other:"", paid:"", mRead:"", mLimit:"22", buyer:""};
+var CROPS = ["paddy","wheat","cotton","maize","other"];
 var state = {lang:"en", form:Object.assign({}, EXAMPLE), saved:[], example:true};
+var step = 1, badStep = 0;
 var KEY = "kaatcheck.v1";
 function load(){
   try{
@@ -594,7 +616,8 @@ function load(){
     if (d && typeof d === "object"){
       if (d.lang === "ur" || d.lang === "en") state.lang = d.lang;
       if (d.form && typeof d.form === "object"){ state.form = Object.assign({}, BLANK, d.form); state.example = !!d.example; }
-      if (Array.isArray(d.saved)) state.saved = d.saved.filter(function(s){ return s && typeof s.real === "number"; }).slice(0, 30);
+      if (CROPS.indexOf(state.form.crop) < 0) state.form.crop = "other";
+      if (Array.isArray(d.saved)) state.saved = d.saved.filter(function(s){ return s && typeof s.real === "number" && CROPS.indexOf(s.crop) >= 0; }).slice(0, 30);
     }
   }catch(e){}
 }
@@ -619,10 +642,12 @@ function maundHtml(kg){
   if (r < 0.05) r = 0;
   return num(KC.group(m)) + " " + t("maund") + (r ? " " + num(KC.dec(r, 1)) + " " + t("kg") : "");
 }
+function cropName(c){ return t("crop" + c.charAt(0).toUpperCase() + c.slice(1)); }
 
 /* ---------- read the form ---------- */
 var NUMS = ["bags","grossKg","grossMd","grossMdKg","rate","bagKg","kaat","comm","lab","other","paid","mRead","mLimit"];
 var FIELD_OF = {grossKg:"gross", grossMd:"gross", grossMdKg:"gross"};
+var STEP_OF = {bags:1, gross:1, rate:1, bagKg:2, kaat:2, comm:2, lab:2, other:2, mRead:2, mLimit:2, paid:3};
 function readForm(){
   var f = state.form, p = {}, bad = {};
   NUMS.forEach(function(id){
@@ -633,8 +658,10 @@ function readForm(){
     p[id] = r;
     if (!r.ok) bad[FIELD_OF[id] || id] = true;
   });
-  ["bags","gross","rate","bagKg","kaat","comm","lab","other","paid","mRead","mLimit"].forEach(function(k){
+  badStep = 0;
+  Object.keys(STEP_OF).forEach(function(k){
     $("f-" + k).classList.toggle("bad", !!bad[k]);
+    if (bad[k] && !badStep) badStep = STEP_OF[k];
   });
   var grossKg = f.unit === "kg" ? p.grossKg.v : p.grossMd.v * 40 + p.grossMdKg.v;
   return {p:p, inp:{grossKg:grossKg, bags:p.bags.v, rate:p.rate.v, bagKg:p.bagKg.v, kaat:p.kaat.v,
@@ -644,105 +671,117 @@ function readForm(){
 /* ---------- draw ---------- */
 var last = null;
 function render(){
-  var rd = readForm(), c = KC.calc(rd.inp), p = rd.p, f = state.form;
-  var paidOn = !p.paid.empty && p.paid.ok, paid = p.paid.v;
+  var rd = readForm(), c = KC.calc(rd.inp), p = rd.p;
+  var paidOn = !p.paid.empty && p.paid.ok, paid = Math.round(p.paid.v);
   var net = Math.round(c.net);
   var hasLot = c.gross > 0 && rd.inp.rate > 0;
-
-  var rows = [
-    [t("lScale"), kgHtml(c.gross) + (c.gross >= 40 ? ' <span class="sub">(' + maundHtml(c.gross) + ')</span>' : ""), ""],
-    [t("lBags"), negKg(c.bardana), ""],
-    [t("lKaat"), negKg(c.kaat), ""],
-    [t("lPaidW"), kgHtml(c.netKg), "key"],
-    [t("lValue"), rsHtml(Math.round(c.value)), ""],
-    [t("lComm"), negRs(c.comm), ""],
-    [t("lLab"), negRs(c.labour), ""],
-    [t("lOther"), negRs(c.other), ""]
-  ];
-  $("lines").innerHTML = rows.map(function(r){ return '<li class="' + r[2] + '"><span>' + esc(r[0]) + '</span><span>' + r[1] + '</span></li>'; }).join("");
 
   var netStr = "Rs " + KC.group(net);
   $("netBig").textContent = netStr;
   $("dockNet").textContent = netStr;
-  var lk = KC.lakh(net);
-  $("netWords").innerHTML = lk ? num((net < 0 ? "\u2212" : "") + lk.n) + " " + t(lk.unit) + " " + t("rs") : "";
 
-  var v = $("verdict");
-  if (!hasLot){ v.className = "verdict wait"; v.innerHTML = "<p>" + esc(t("wNone")) + "</p>"; }
-  else if (!paidOn){ v.className = "verdict wait"; v.innerHTML = "<p>" + esc(t("vWait")) + "</p>"; }
-  else {
-    var diff = net - Math.round(paid);
-    if (diff >= 1){ v.className = "verdict short"; v.innerHTML = "<strong>" + fill(esc(t("vShort")), {x:rsHtml(diff)}) + "</strong><p>" + esc(t("vShortP")) + "</p>"; }
-    else if (diff <= -1){ v.className = "verdict wait"; v.innerHTML = "<strong>" + fill(esc(t("vOver")), {x:rsHtml(-diff)}) + "</strong><p>" + esc(t("vOverP")) + "</p>"; }
-    else { v.className = "verdict ok"; v.innerHTML = "<strong>" + esc(t("vOk")) + "</strong><p>" + esc(t("vOkP")) + "</p>"; }
-  }
+  /* step 1 stack */
+  var bags = rd.inp.bags, draw = Math.min(bags, MAXDRAW);
+  $("pile1").innerHTML = bags > 0 ? pileSvg(draw, [{k:"paid", n:draw}]) : "";
+  $("pileNote").innerHTML = bags <= 0 ? esc(t("pileEmpty")) : bags > MAXDRAW ? fill(esc(t("pileEach")), {k:num(KC.dec(bags / MAXDRAW, 1))}) : "";
 
-  var money = paidOn ? Math.round(paid) : net;
-  var real = KC.realRate(money, c.gross);
-  var rb = $("rateBox");
-  if (hasLot){
-    var lost = c.full > 0 ? Math.max(0, (1 - money / c.full) * 100) : 0;
-    rb.innerHTML = "<span>" + esc(t("realRate")) + "</span><b class=\"n\" dir=\"ltr\">Rs " + KC.group(real) + "</b>" +
-      '<span class="sub">' + fill(esc(t("toldRate")), {r:rsHtml(rd.inp.rate)}) + " · " + fill(esc(t("lostPct")), {p:num(KC.dec(lost, 1))}) + "</span>";
-  } else rb.innerHTML = "";
+  /* headline */
+  var head = $("head"), diff = net - paid;
+  head.className = "head";
+  if (!hasLot) head.textContent = t("hEmpty");
+  else if (!paidOn) head.innerHTML = fill(esc(t("hDue")), {x:rsHtml(net)});
+  else if (diff >= 1){ head.classList.add("short"); head.innerHTML = fill(esc(t("hShort")), {x:rsHtml(diff)}); }
+  else if (diff <= -1) head.innerHTML = fill(esc(t("hOver")), {x:rsHtml(-diff)});
+  else { head.classList.add("ok"); head.textContent = t("hOk"); }
 
-  /* bar: shares of the value the whole scale weight would fetch at the quoted rate */
+  /* result stack: the value of everything on the scale, split into sacks */
+  var money = paidOn ? paid : net;
+  var weightRs = Math.max(0, (c.bardana + c.kaat) * rd.inp.rate / 40);
+  var cashRs = Math.max(0, c.comm + c.labour + c.other);
+  var missRs = paidOn ? Math.max(0, net - paid) : 0;
+  var shownMoney = Math.max(0, Math.min(money, net));
+  var total = shownMoney + missRs + cashRs + weightRs;
+  var whole = bags > 0 ? bags : 40;
+  var drawn = Math.min(whole, MAXDRAW);
+  var sacksOf = function(rs){ return total > 0 ? rs / Math.max(c.full, total) * whole : 0; };
   var segs = [
-    ["c1", t("gYou"), Math.max(0, money)],
-    ["c2", t("gWeight"), Math.max(0, (c.bardana + c.kaat) * rd.inp.rate / 40)],
-    ["c3", t("gCash"), Math.max(0, c.comm + c.labour + c.other)],
-    ["c4", t("gMissing"), paidOn ? Math.max(0, net - Math.round(paid)) : 0]
+    {k:"paid", rs:shownMoney, label:t(paidOn ? "lgPaid" : "lgDue"), sub:""},
+    {k:"miss", rs:missRs, label:t("lgMissing"), sub:t("lgMissingSub")},
+    {k:"cash", rs:cashRs, label:t("lgCash"), sub:t("lgCashSub")},
+    {k:"weight", rs:weightRs, label:t("lgWeight"), sub:t("lgWeightSub")}
   ];
-  var sum = segs.reduce(function(a, s){ return a + s[2]; }, 0);
-  $("bar").innerHTML = sum > 0 ? segs.filter(function(s){ return s[2] > 0; }).map(function(s){
-    return '<i class="' + s[0] + '" style="width:' + (s[2] / sum * 100).toFixed(2) + '%"></i>'; }).join("") : "";
-  $("legend").innerHTML = segs.filter(function(s, k){ return k < 3 || s[2] > 0; }).map(function(s){
-    return '<li><span class="sw ' + s[0] + '"></span><span>' + esc(s[1]) + '</span><span>' + rsHtml(Math.round(s[2])) + '</span></li>'; }).join("");
-
-  $("warnMsg").style.color = "var(--accent)";
+  $("pileSheet").classList.toggle("hide", !hasLot);
+  $("facts").classList.toggle("hide", !hasLot);
+  if (hasLot && total > 0){
+    $("pile2").innerHTML = pileSvg(drawn, segs.map(function(s){ return {k:s.k, n:s.rs / total * drawn}; }));
+    $("pile2").setAttribute("aria-label", segs.filter(function(s){ return s.rs > 0; }).map(function(s){ return s.label + " " + rsText(Math.round(s.rs)); }).join(", "));
+    $("pileNote2").innerHTML = bags <= 0 ? esc(t("pileWhole")) : bags > MAXDRAW ? fill(esc(t("pileEach")), {k:num(KC.dec(bags / MAXDRAW, 1))}) : "";
+    $("legend").innerHTML = segs.filter(function(s){ return s.k === "paid" || Math.round(s.rs) > 0; }).map(function(s){
+      var sub = bags > 0 ? num(KC.dec(sacksOf(s.rs), 1)) + " " + t("sacks") : "";
+      if (s.sub) sub += (sub ? "<br>" : "") + esc(s.sub);
+      return '<li><svg viewBox="0 0 44 24" aria-hidden="true"><use href="#sack" class="k-' + s.k + '"/></svg><span>' + esc(s.label) + '<small>' + sub + '</small></span><span class="amt">' + rsHtml(Math.round(s.k === "paid" ? money : s.rs)) + '</span></li>';
+    }).join("");
+  } else { $("pile2").innerHTML = ""; $("legend").innerHTML = ""; }
+  $("sackLine").innerHTML = hasLot && bags > 0 && total > 0 ?
+    fill(esc(t(paidOn ? "sackPaid" : "sackDue")), {n:num(KC.dec(bags, 1)), p:'<b>' + num(KC.dec(sacksOf(shownMoney), 1)) + '</b>'}) : "";
   $("warnMsg").textContent = hasLot && (c.clipped || c.net < 0) ? t("wNeg") : "";
 
+  var real = KC.realRate(money, c.gross);
+  $("realBig").textContent = "Rs " + KC.group(real);
+  var lost = c.full > 0 ? Math.max(0, (1 - money / c.full) * 100) : 0;
+  $("toldRate").innerHTML = fill(esc(t("toldRate")), {r:rsHtml(rd.inp.rate)}) + "<br>" + fill(esc(t("lostPct")), {p:num(KC.dec(lost, 1))});
+
+  var rows = [
+    [t("lScale"), kgHtml(c.gross) + (c.gross >= 40 ? ' <span class="soft">(' + maundHtml(c.gross) + ')</span>' : ""), ""],
+    [t("lBags"), negKg(c.bardana), ""], [t("lKaat"), negKg(c.kaat), ""], [t("lPaidW"), kgHtml(c.netKg), "key"],
+    [t("lValue"), rsHtml(Math.round(c.value)), ""], [t("lComm"), negRs(c.comm), ""], [t("lLab"), negRs(c.labour), ""],
+    [t("lOther"), negRs(c.other), ""], [t("shouldGet"), rsHtml(net), "key"]
+  ];
+  $("lines").innerHTML = rows.map(function(r){ return '<li class="' + r[2] + '"><span>' + esc(r[0]) + '</span><span>' + r[1] + '</span></li>'; }).join("");
+
   /* moisture */
-  var mo = $("moistOut"), cut = 0;
-  if (p.mRead.empty || p.mLimit.empty || !p.mRead.ok || !p.mLimit.ok){ mo.className = "verdict wait"; mo.innerHTML = "<p>" + esc(t("mNeed")) + "</p>"; }
-  else {
-    cut = KC.dryCut40(p.mRead.v, p.mLimit.v);
-    var b = c.kaatPer40, html, cls = "verdict wait";
-    if (cut <= 0){ html = "<p>" + esc(t("mNone")) + "</p>"; if (b > 0.005) { cls = "verdict short"; } }
-    else html = "<p>" + fill(esc(t("mDry")), {m:num(KC.dec(p.mRead.v, 1)), l:num(KC.dec(p.mLimit.v, 1)), k:num(KC.dec(cut, 2))}) + "</p>";
-    if (hasLot && b > 0.005){
+  var mo = $("moistOut"), show = hasLot && !p.mRead.empty && !p.mLimit.empty && p.mRead.ok && p.mLimit.ok;
+  $("askMoist").classList.toggle("hide", show || !hasLot);
+  mo.classList.toggle("hide", !show);
+  if (show){
+    var cut = KC.dryCut40(p.mRead.v, p.mLimit.v), b = c.kaatPer40, cls = "note";
+    var html = "<h3>" + esc(t("moistHead") || "") + "</h3>";
+    if (cut <= 0){ html += "<p>" + esc(t("mNone")) + "</p>"; if (b > 0.005) cls = "note short"; }
+    else html += "<p>" + fill(esc(t("mDry")), {m:num(KC.dec(p.mRead.v, 1)), l:num(KC.dec(p.mLimit.v, 1)), k:num(KC.dec(cut, 2))}) + "</p>";
+    if (b > 0.005){
       var extra = b - cut;
       if (extra > 0.05){
-        cls = "verdict short";
+        cls = "note short";
         var worth = extra * c.afterBag / 40 * rd.inp.rate / 40;
-        html += "<strong>" + fill(esc(t("mOver")), {b:num(KC.dec(b, 2)), e:num(KC.dec(extra, 2)), v:rsHtml(Math.round(worth))}) + "</strong><p>" + esc(t("mBagNote")) + "</p>";
-      } else { cls = "verdict ok"; html += "<strong>" + fill(esc(t("mFair")), {b:num(KC.dec(b, 2))}) + "</strong>"; }
+        html += "<strong>" + fill(esc(t("mOver")), {b:num(KC.dec(b, 2)), e:num(KC.dec(extra, 2)), v:rsHtml(Math.round(worth))}) + "</strong><p class=\"soft\">" + esc(t("mBagNote")) + "</p>";
+      } else { cls = "note ok"; html += "<strong>" + fill(esc(t("mFair")), {b:num(KC.dec(b, 2))}) + "</strong>"; }
     }
     mo.className = cls; mo.innerHTML = html;
   }
 
-  last = {c:c, inp:rd.inp, net:net, paidOn:paidOn, paid:Math.round(paid), real:real, hasLot:hasLot};
+  $("badNote").classList.toggle("hide", !badStep);
+  last = {c:c, inp:rd.inp, net:net, paidOn:paidOn, paid:paid, real:real, hasLot:hasLot};
   $("exampleText").classList.toggle("hide", !state.example);
-  $("exampleNote").classList.toggle("plain", !state.example);
+  $("clearBtn").style.marginInlineStart = "auto";
 }
 
 function renderSaved(){
   var list = state.saved, ul = $("savedList");
   $("savedEmpty").classList.toggle("hide", list.length > 0);
+  ul.classList.toggle("hide", list.length === 0);
   var max = list.reduce(function(a, s){ return Math.max(a, s.real); }, 0);
   ul.innerHTML = list.map(function(s){
     var best = list.length > 1 && s.real === max && max > 0;
     return '<li><div class="top"><b>' + esc(s.buyer || t("noName")) + '</b><button type="button" class="del" data-del="' + esc(s.id) + '">' + esc(t("del")) + '</button></div>' +
       '<div class="cmp' + (best ? " best" : "") + '"><div class="track"><i style="width:' + (max > 0 ? Math.max(2, s.real / max * 100) : 0).toFixed(1) + '%"></i></div>' +
-      num("Rs " + KC.group(s.real)) + (best ? '<span class="tag">' + esc(t("best")) + '</span>' : "") + '</div>' +
-      '<div class="meta">' + esc(t("crop" + s.crop.charAt(0).toUpperCase() + s.crop.slice(1))) + " · " + kgHtml(s.gross) + " · " + esc(t("per40short")) + " " + rsHtml(s.rate) + " · " + num(esc(s.date)) + '</div></li>';
+      num("<b>Rs " + KC.group(s.real) + "</b>") + (best ? '<span class="tag">' + esc(t("best")) + '</span>' : "") + '</div>' +
+      '<div class="soft">' + esc(cropName(s.crop)) + ", " + kgHtml(s.gross) + ", " + esc(t("per40short")) + " " + rsHtml(s.rate) + ", " + num(esc(s.date)) + '</div></li>';
   }).join("");
 }
 
 function summaryText(){
   var L = last, c = L.c, f = state.form, lines = [];
-  var cropName = t("crop" + f.crop.charAt(0).toUpperCase() + f.crop.slice(1));
-  lines.push(t("title") + " · " + cropName + (f.buyer.trim() ? " · " + f.buyer.trim() : ""));
+  lines.push(t("title") + " · " + cropName(f.crop) + (f.buyer.trim() ? " · " + f.buyer.trim() : ""));
   lines.push(t("lScale") + ": " + kgText(c.gross) + " (" + (state.lang === "ur" ? "\u2066" + KC.group(L.inp.bags) + "\u2069" : KC.group(L.inp.bags)) + " " + t("bagsWord") + ")");
   lines.push(t("lBags") + ": \u2212" + kgText(c.bardana) + " · " + t("lKaat") + ": \u2212" + kgText(c.kaat));
   lines.push(t("lPaidW") + ": " + kgText(c.netKg) + " · " + t("sumAt") + " " + rsText(L.inp.rate) + " " + t("per40short") + " = " + rsText(Math.round(c.value)));
@@ -756,7 +795,23 @@ function summaryText(){
   return lines.join("\n");
 }
 
-/* ---------- language ---------- */
+/* ---------- steps and language ---------- */
+function navText(){
+  var bar = $("navBar");
+  bar.classList.toggle("result", step === 4);
+  $("nextBtn").textContent = step === 4 ? t("change") : step === 3 ? t("seeResult") : t("next");
+}
+function go(n, scroll){
+  step = n;
+  document.querySelectorAll("[data-view]").forEach(function(v){ v.classList.toggle("on", Number(v.getAttribute("data-view")) === n); });
+  /* on wide screens the result is always beside the form, so keep a form step open */
+  if (n === 4 && window.matchMedia("(min-width:920px)").matches){ step = 1; document.querySelector('[data-view="1"]').classList.add("on"); }
+  document.querySelectorAll("[data-go]").forEach(function(b){
+    if (Number(b.getAttribute("data-go")) === step) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+  });
+  navText();
+  if (scroll) window.scrollTo(0, 0);
+}
 function applyLang(){
   document.documentElement.lang = state.lang;
   document.documentElement.dir = state.lang === "ur" ? "rtl" : "ltr";
@@ -764,13 +819,15 @@ function applyLang(){
   $("langBtn").textContent = t("langBtn");
   $("grossMd").setAttribute("aria-label", t("maund"));
   $("grossMdKg").setAttribute("aria-label", t("kg"));
+  navText();
 }
 
 /* ---------- wiring ---------- */
-var INPUT_IDS = NUMS.concat(["crop","buyer"]);
+var INPUT_IDS = NUMS.concat(["buyer"]);
 function pushForm(){
   var f = state.form;
   INPUT_IDS.forEach(function(id){ $(id).value = f[id] == null ? "" : f[id]; });
+  document.querySelectorAll('input[name="crop"]').forEach(function(r){ r.checked = r.value === f.crop; });
   $("unitKg").setAttribute("aria-pressed", String(f.unit === "kg"));
   $("unitMd").setAttribute("aria-pressed", String(f.unit === "maund"));
   $("grossKgWrap").classList.toggle("hide", f.unit !== "kg");
@@ -780,16 +837,34 @@ function pushForm(){
 }
 function changed(){ render(); store(); }
 function init(){
-  load(); applyLang(); pushForm(); render(); renderSaved();
+  T.en.moistHead = "Moisture cut"; T.ur.moistHead = "نمی کی کاٹ";
+  load(); applyLang(); pushForm(); render(); renderSaved(); go(1);
 
   INPUT_IDS.forEach(function(id){
     $(id).addEventListener("input", function(){
       state.form[id] = $(id).value;
-      if (id !== "buyer" && id !== "crop") state.example = false;
+      if (id !== "buyer") state.example = false;
       changed();
     });
   });
+  $("crops").addEventListener("change", function(e){ state.form.crop = e.target.value; changed(); });
   $("form").addEventListener("submit", function(e){ e.preventDefault(); });
+  $("form").addEventListener("keydown", function(e){ if (e.key === "Enter" && e.target.tagName === "INPUT") e.target.blur(); });
+  $("tabs").addEventListener("click", function(e){ var b = e.target.closest("[data-go]"); if (b) go(Number(b.getAttribute("data-go")), true); });
+  $("nextBtn").addEventListener("click", function(){
+    if (step === 4){ go(1, true); return; }
+    if (step === 3 && window.matchMedia("(min-width:920px)").matches){ $("head").scrollIntoView({block:"nearest"}); return; }
+    go(step + 1, true);
+  });
+  window.matchMedia("(min-width:920px)").addEventListener("change", function(e){ if (e.matches && step === 4) go(1); });
+  $("askMoist").addEventListener("click", function(){ go(2, true); $("moistBox").open = true; $("mRead").focus(); });
+  $("fixBtn").addEventListener("click", function(){
+    var n = badStep; go(n, true);
+    var f = document.querySelector(".field.bad");
+    if (!f) return;
+    if (f.closest("details")) f.closest("details").open = true;
+    var i = f.querySelector("input"); if (i) i.focus();
+  });
 
   $("unitKg").addEventListener("click", function(){ setUnit("kg"); });
   $("unitMd").addEventListener("click", function(){ setUnit("maund"); });
@@ -816,13 +891,13 @@ function init(){
   });
   $("clearBtn").addEventListener("click", function(){
     state.form = Object.assign({}, BLANK); state.example = false;
+    $("moistBox").open = false; $("saveMsg").textContent = ""; $("copyBox").classList.remove("show");
     pushForm(); changed(); $("bags").focus();
   });
-  $("dock").addEventListener("click", function(){ $("result").scrollIntoView({block:"start"}); });
 
   $("saveBtn").addEventListener("click", function(){
     var m = $("saveMsg");
-    if (!last || !last.hasLot){ m.style.color = "var(--accent)"; m.textContent = t("saveNeed"); return; }
+    if (!last || !last.hasLot || badStep){ m.style.color = "var(--miss)"; m.textContent = t(badStep ? "badBox" : "saveNeed"); return; }
     var d = new Date(), mon = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()];
     state.saved.unshift({id:String(d.getTime()) + Math.floor(Math.random() * 1000), buyer:state.form.buyer.trim().slice(0, 40), crop:state.form.crop,
       gross:last.c.gross, rate:last.inp.rate, real:Math.round(last.real), date:d.getDate() + " " + mon + " " + d.getFullYear()});
@@ -839,10 +914,10 @@ function init(){
   });
   $("copyBtn").addEventListener("click", function(){
     var m = $("saveMsg"), box = $("copyBox");
-    if (!last || !last.hasLot){ m.style.color = "var(--accent)"; m.textContent = t("saveNeed"); return; }
+    if (!last || !last.hasLot || badStep){ m.style.color = "var(--miss)"; m.textContent = t(badStep ? "badBox" : "saveNeed"); return; }
     var txt = summaryText();
     box.value = txt; box.classList.add("show");
-    function fail(){ m.style.color = "var(--ink)"; m.textContent = t("copyFail"); try{ box.focus(); box.select(); }catch(e){} }
+    function fail(){ m.style.color = "var(--text)"; m.textContent = t("copyFail"); try{ box.focus(); box.select(); }catch(e){} }
     try{
       if (navigator.clipboard && navigator.clipboard.writeText){
         navigator.clipboard.writeText(txt).then(function(){ m.style.color = "var(--ok)"; m.textContent = t("copied"); }, fail);

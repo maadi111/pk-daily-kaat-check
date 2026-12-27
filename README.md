@@ -12,7 +12,7 @@ When a farmer sells paddy, wheat or another crop at a mandi or mill, the buyer t
 
 ## What it does
 
-Type the figures from the slip: number of bags, scale weight, rate per 40 kg, weight cuts, commission, labour and the amount paid. The page shows:
+Three short screens ask for the figures on the slip: what was sold (bags, scale weight, rate per 40 kg), what was cut (weight cuts, commission, labour) and what was paid. The result draws the bags as a stack of jute sacks and takes the cuts off the top, so it is easy to see how many sacks' worth never turned into money. It also shows:
 
 - what you should receive, line by line
 - how much is short, if anything
@@ -41,7 +41,7 @@ then open `http://localhost:8000`.
 
 ## What was tested
 
-Automated browser checks in headless Chrome at 360 px wide (light and dark) and 1280 px wide: the example sale worked out by hand, unit switching, overpaid and underpaid cases, wrong and very large inputs, Urdu digits, saving, removing and comparing sales, reload, Urdu right to left layout, and no console errors.
+Automated browser checks in headless Chrome at 360 px wide (light and dark) and 1280 px wide: the example sale worked out by hand, moving between the screens, the sack counts, unit switching, overpaid and underpaid cases, wrong and very large inputs, Urdu digits, saving, removing and comparing sales, reload, Urdu right to left layout, and no console errors.
 
 ## Known limits
 

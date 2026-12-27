@@ -1,6 +1,6 @@
 # Kaat Check
 
-Check a mandi sale slip (parchi) before you take the money. Works in English and Urdu.
+Check a mandi sale slip (parchi) before you take the money. Opens in Urdu, switches to English, and reads the result aloud.
 
 ## The problem
 
@@ -12,13 +12,19 @@ When a farmer sells paddy, wheat or another crop at a mandi or mill, the buyer t
 
 ## What it does
 
-Three short screens ask for the figures on the slip: what was sold (bags, scale weight, rate per 40 kg), what was cut (weight cuts, commission, labour) and what was paid. The result draws the bags as a stack of jute sacks and takes the cuts off the top, so it is easy to see how many sacks' worth never turned into money. It also shows:
+The whole app is one mandi slip: printed headings, figures filled in blue, the shortfall in red. Each line has a picture, and tapping a picture says its name in Urdu. The large speaker button reads the result aloud and marks each part as it is read. The bags are drawn as sacks, with the missing money in red. It also shows:
 
 - what you should receive, line by line
 - how much is short, if anything
 - the real rate you got for every 40 kg you brought
 - whether a moisture cut is more than drying explains
 - saved sales side by side, to compare buyers
+
+## The voice
+
+If the phone has an Urdu voice, that voice is used. Otherwise the page plays short clips stored inside it. The clips in this version are stand-ins made with the eSpeak NG computer voice and sound robotic.
+
+To replace them, record each line of `voice-clips-to-record.csv` as an MP3 with the file name given, then rebuild the `CLIPS` object in `index.html` from those files (base64). Once real recordings are in, they should be preferred over the phone's voice.
 
 ## How to use it
 
@@ -41,13 +47,14 @@ then open `http://localhost:8000`.
 
 ## What was tested
 
-Automated browser checks in headless Chrome at 360 px wide (light and dark) and 1280 px wide: the example sale worked out by hand, moving between the screens, the sack counts, unit switching, overpaid and underpaid cases, wrong and very large inputs, Urdu digits, saving, removing and comparing sales, reload, Urdu right to left layout, and no console errors.
+Automated browser checks in headless Chrome at 360, 390 and 1280 px wide: the example sale worked out by hand, the words the reading puts together for each result, stop and restart, picture buttons, number wording up to crores, unit switching, overpaid and underpaid cases, wrong and very large inputs, Urdu digits, saving, removing and comparing sales, reload, both languages, no outside requests and no console errors.
 
 ## Known limits
 
-- Not yet tried on a real low-end phone or with farmers.
+- The voice has not been listened to by a person, and playback has not been tried on a real phone.
+- Not yet tried with farmers.
 - The Urdu wording has not been reviewed by a native reader from a farming area.
-- The Urdu typeface depends on the fonts installed on the phone.
+- English mode can only read aloud if the phone has an English voice.
 - The 22% moisture limit filled in by default was set for paddy in one district (Tando Muhammad Khan, 2025 season). Change it to the limit agreed in your area, especially for other crops.
 - It only does arithmetic on what you type. It does not know the rules of any mandi and it is not legal advice.
 
@@ -56,4 +63,10 @@ Automated browser checks in headless Chrome at 360 px wide (light and dark) and 
 - Drying formula: the worked example from the IRRI Rice Knowledge Bank, as given by [Agriculture Institute](https://agriculture.institute/paddy-processing/wet-dry-basis-moisture-content-grains)
 - Moisture limit and reported cuts for paddy: [Dawn, 13 October 2025](https://www.dawn.com/news/1948408)
 
-No external datasets, libraries or fonts are bundled. The code is under the MIT licence.
+Bundled in `index.html`:
+
+- Noto Nastaliq Urdu, Copyright 2022 The Noto Project Authors (https://github.com/notofonts/nastaliq), SIL Open Font License 1.1
+- Kalam, Copyright (c) 2014 Indian Type Foundry, SIL Open Font License 1.1
+- Voice clips generated with eSpeak NG
+
+The SIL Open Font License is at https://openfontlicense.org. The code is under the MIT licence.

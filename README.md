@@ -22,9 +22,9 @@ The whole app is one mandi slip: printed headings, figures filled in blue, the s
 
 ## The voice
 
-The Urdu reading is played from short clips stored inside the page, made with the Piper "Fasih" Urdu voice, so it works without internet. If those cannot play, the phone's own Urdu voice is used if it has one.
+The Urdu reading is played from short clips stored inside the page, made with the Piper "Fasih" Urdu voice, so it works without internet. The words and whole number groups (such as "two thousand") were cut out of full spoken sentences and are played with a slight overlap, so the reading flows. If those cannot play, the phone's own Urdu voice is used if it has one.
 
-It is a computer voice. To replace it with a real person, record each line of `voice-clips-to-record.csv` as an MP3 with the file name given, then rebuild the `CLIPS` object in `index.html` from those files (base64).
+It is a computer voice. To replace it with a real person, record the lines of `voice-clips-to-record.csv` as MP3 files with the names given, then rebuild the `CLIPS` object in `index.html` from those files (base64).
 
 ## How to use it
 

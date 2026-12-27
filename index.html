@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PK Daily · Kaat Check</title>
+<meta name="description" content="Check a mandi sale slip: weight cuts, commission and what you should really be paid.">
+<style>
+/* Layout idea: one ruled ledger page. Form entries down the page, the worked parchi beside it on wide screens. */
+:root{
+  --paper:#eef1e7;
+  --sheet:#fbfcf7;
+  --ink:#1b2330;
+  --ink-soft:#4d5868;
+  --rule:#c7d2c2;
+  --accent:#a81f2b;
+  --accent-ink:#ffffff;
+  --entry:#17468a;
+  --warn:#8a4b00;
+  --warn-bg:#fbeed3;
+  --ok:#22633a;
+  --ok-bg:#dff0e1;
+  --field:#ffffff;
+  --seg1:#17468a;
+  --seg2:#c98a1b;
+  --seg3:#7b8794;
+  --seg4:#a81f2b;
+  --font:-apple-system,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;
+  --font-ur:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq","Noto Naskh Arabic",-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#121714;
+    --sheet:#1a211d;
+    --ink:#e7ebe1;
+    --ink-soft:#a5b0a6;
+    --rule:#33403a;
+    --accent:#e0626b;
+    --accent-ink:#1a0c0d;
+    --entry:#93b9ee;
+    --warn:#f0bd6a;
+    --warn-bg:#3a2c12;
+    --ok:#8fd3a0;
+    --ok-bg:#183322;
+    --field:#101512;
+    --seg1:#93b9ee;
+    --seg2:#e0aa45;
+    --seg3:#8b96a0;
+    --seg4:#e0626b;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#121714;
+  --sheet:#1a211d;
+  --ink:#e7ebe1;
+  --ink-soft:#a5b0a6;
+  --rule:#33403a;
+  --accent:#e0626b;
+  --accent-ink:#1a0c0d;
+  --entry:#93b9ee;
+  --warn:#f0bd6a;
+  --warn-bg:#3a2c12;
+  --ok:#8fd3a0;
+  --ok-bg:#183322;
+  --field:#101512;
+  --seg1:#93b9ee;
+  --seg2:#e0aa45;
+  --seg3:#8b96a0;
+  --seg4:#e0626b;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--font);font-size:17px;line-height:1.45;
+}
+html[lang="ur"] body{font-family:var(--font-ur);line-height:2.15}
+html[lang="ur"] input,html[lang="ur"] .n{font-family:var(--font);line-height:1.3}
+.n{font-variant-numeric:tabular-nums;unicode-bidi:isolate;white-space:nowrap}
+h1,h2,h3,p{margin:0}
+button,input,select{font:inherit;color:inherit}
+
+.binding{background:var(--accent);color:var(--accent-ink)}
+.binding-in{
+  max-width:1040px;margin:0 auto;padding:14px 16px 16px;
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+}
+.binding h1{font-size:24px;line-height:1.25;font-weight:700;letter-spacing:0}
+html[lang="ur"] .binding h1{line-height:1.9}
+.binding p{font-size:15px;opacity:.95;margin-top:2px;max-width:34ch}
+.lang{
+  flex:none;min-height:44px;min-width:76px;padding:0 14px;border-radius:6px;
+  background:transparent;border:1.5px solid var(--accent-ink);color:var(--accent-ink);
+  font-weight:600;cursor:pointer;font-family:var(--font-ur);line-height:1.6;
+}
+html[lang="ur"] .lang{font-family:var(--font)}
+
+.page{max-width:1040px;margin:0 auto;padding:16px 16px 96px;display:grid;gap:16px}
+.note{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;
+  border:1px dashed var(--ink-soft);border-radius:6px;padding:8px 12px;font-size:15px;color:var(--ink-soft);
+}
+.note.plain{border:0;padding:0;justify-content:flex-end}
+.linkbtn{
+  background:none;border:0;padding:8px 0;min-height:44px;color:var(--entry);
+  text-decoration:underline;cursor:pointer;font-weight:600;
+}
+.cols{display:grid;gap:16px;min-width:0}
+.cols>*{min-width:0}
+@media (min-width:880px){
+  .cols{grid-template-columns:minmax(0,1fr) minmax(0,400px);align-items:start}
+  .side{position:sticky;top:12px}
+  .page{padding-bottom:40px}
+  .dock{display:none !important}
+}
+.stack{display:grid;gap:16px;min-width:0}
+.stack>*{min-width:0}
+
+/* a ledger sheet: ruled, with the red double margin line on the starting edge */
+.sheet{
+  background:var(--sheet);border:1px solid var(--rule);border-radius:4px;
+  padding:16px 14px 18px;padding-inline-start:26px;position:relative;
+  display:grid;gap:14px;
+}
+.sheet::before{
+  content:"";position:absolute;top:0;bottom:0;inset-inline-start:10px;width:4px;
+  border-inline-start:1px solid var(--accent);border-inline-end:1px solid var(--accent);opacity:.55;
+}
+.sheet h2{font-size:18px;font-weight:700;line-height:1.35}
+html[lang="ur"] .sheet h2{line-height:2}
+.sub{font-size:14.5px;color:var(--ink-soft)}
+
+.field{display:grid;gap:5px;min-width:0}
+.field label,.field .lab{font-size:15.5px;font-weight:600}
+.hint{font-size:14px;color:var(--ink-soft)}
+.err{font-size:14px;color:var(--accent);font-weight:600;display:none}
+.field.bad .err{display:block}
+.field.bad input{border-color:var(--accent);border-width:2px}
+input[type="text"],select{
+  width:100%;min-height:52px;padding:8px 12px;border:1.5px solid var(--ink-soft);border-radius:6px;
+  background:var(--field);font-size:19px;
+}
+input.num{font-variant-numeric:tabular-nums;direction:ltr;text-align:start}
+html[dir="rtl"] input.num{text-align:right}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--entry);outline-offset:2px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2>*{min-width:0}
+.withunit{display:flex;align-items:center;gap:8px}
+.withunit input{flex:1;min-width:0}
+.withunit span{flex:none;font-size:15px;color:var(--ink-soft);min-width:2.5em}
+
+.seg{display:inline-flex;justify-self:start;border:1.5px solid var(--ink-soft);border-radius:6px;overflow:hidden;max-width:100%}
+.seg button{
+  min-height:44px;padding:4px 14px;background:var(--field);border:0;cursor:pointer;font-size:15.5px;font-weight:600;
+}
+.seg button+button{border-inline-start:1.5px solid var(--ink-soft)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+
+/* the worked parchi */
+.parchi{border-top:6px solid var(--accent)}
+.lines{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.lines li{
+  display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  padding:7px 0;border-bottom:1px solid var(--rule);font-size:16px;
+}
+.lines li span:first-child{min-width:0}
+.lines li .n{color:var(--entry);font-weight:600}
+.lines li.key{font-weight:700}
+.total{
+  display:grid;gap:2px;padding-top:10px;border-top:3px double var(--ink);
+}
+.total .cap{font-size:15.5px;font-weight:600}
+.total .big{font-size:34px;line-height:1.15;font-weight:800;color:var(--entry);font-family:var(--font)}
+.total .words{font-size:14.5px;color:var(--ink-soft)}
+.verdict{border-radius:6px;padding:12px 14px;display:grid;gap:4px;border:2px solid transparent}
+.verdict strong{font-size:19px;line-height:1.35}
+html[lang="ur"] .verdict strong{line-height:2}
+.verdict.short{background:var(--warn-bg);color:var(--warn);border-color:var(--warn)}
+.verdict.ok{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.verdict.wait{border:1px dashed var(--ink-soft);color:var(--ink-soft)}
+.verdict p{font-size:15px}
+.rate{display:grid;gap:2px;font-size:16px}
+.rate b{font-size:20px;color:var(--entry);font-family:var(--font)}
+
+.bar{display:flex;height:26px;border-radius:4px;overflow:hidden;border:1px solid var(--rule);background:var(--field)}
+.bar i{display:block;height:100%;min-width:0}
+.bar i+i{border-inline-start:2px solid var(--sheet)}
+.legend{display:grid;gap:4px;margin:0;padding:0;list-style:none;font-size:15px}
+.legend li{display:flex;align-items:baseline;gap:8px}
+.legend li span:nth-child(2){flex:1;min-width:0}
+.sw{flex:none;width:12px;height:12px;border-radius:2px;align-self:center}
+.c1{background:var(--seg1)}.c2{background:var(--seg2)}.c3{background:var(--seg3)}.c4{background:var(--seg4)}
+
+.btn{
+  min-height:52px;padding:8px 18px;border-radius:6px;border:0;cursor:pointer;font-weight:700;font-size:17px;
+  background:var(--accent);color:var(--accent-ink);
+}
+.btn.quiet{background:transparent;color:var(--ink);border:1.5px solid var(--ink-soft)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btns .btn{flex:1 1 150px}
+.msg{font-size:15px;color:var(--ok);font-weight:600;min-height:1.4em}
+#copyBox{
+  width:100%;min-height:150px;border:1.5px solid var(--ink-soft);border-radius:6px;background:var(--field);
+  color:var(--ink);font:inherit;font-size:15px;padding:10px;display:none;
+}
+#copyBox.show{display:block}
+
+.saved{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.saved li{display:grid;gap:4px;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+.saved .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.saved .top b{min-width:0;overflow-wrap:anywhere}
+.saved .meta{font-size:14px;color:var(--ink-soft)}
+.cmp{display:flex;align-items:center;gap:8px}
+.cmp .track{flex:1;height:14px;background:var(--field);border:1px solid var(--rule);border-radius:3px;overflow:hidden;min-width:0}
+.cmp .track i{display:block;height:100%;background:var(--seg3)}
+.cmp.best .track i{background:var(--seg1)}
+.cmp .n{font-weight:700;color:var(--entry)}
+.tag{font-size:13px;font-weight:700;color:var(--ok);background:var(--ok-bg);border-radius:3px;padding:1px 6px;flex:none}
+.del{background:none;border:1.5px solid var(--ink-soft);border-radius:6px;min-height:40px;padding:2px 12px;cursor:pointer;font-size:14.5px;flex:none}
+
+.src{font-size:14.5px;color:var(--ink-soft);display:grid;gap:8px}
+.src a{color:var(--entry);overflow-wrap:anywhere}
+.src ul{margin:0;padding-inline-start:20px;display:grid;gap:6px}
+
+.dock{
+  position:fixed;inset-inline:0;bottom:0;z-index:5;background:var(--ink);color:var(--sheet);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;
+  border:0;width:100%;min-height:60px;cursor:pointer;text-align:start;
+}
+.dock span:first-child{font-size:14.5px;min-width:0}
+.dock b{font-size:22px;font-family:var(--font);flex:none}
+html[dir="rtl"] .total .big,html[dir="rtl"] .rate b{text-align:right}
+.hide{display:none !important}
+</style>
+</head>
+<body>
+<header class="binding">
+  <div class="binding-in">
+    <div>
+      <h1 data-t="title">Kaat Check</h1>
+      <p data-t="tag">Check your mandi parchi before you take the money.</p>
+    </div>
+    <button type="button" class="lang" id="langBtn" aria-label="Switch language">اردو</button>
+  </div>
+</header>
+
+<main class="page">
+  <div class="note" id="exampleNote">
+    <span id="exampleText" data-t="exampleNote">These are example figures. Type your own parchi over them.</span>
+    <button type="button" class="linkbtn" id="clearBtn" data-t="clear">Clear all</button>
+  </div>
+
+  <div class="cols">
+    <form class="stack" id="form" novalidate autocomplete="off">
+      <section class="sheet" aria-labelledby="h1s">
+        <h2 id="h1s" data-t="s1">1. Your lot</h2>
+        <div class="field">
+          <label for="crop" data-t="crop">Crop</label>
+          <select id="crop">
+            <option value="paddy" data-t="cropPaddy">Paddy (munji)</option>
+            <option value="wheat" data-t="cropWheat">Wheat</option>
+            <option value="cotton" data-t="cropCotton">Cotton (phutti)</option>
+            <option value="maize" data-t="cropMaize">Maize</option>
+            <option value="other" data-t="cropOther">Other crop</option>
+          </select>
+        </div>
+        <div class="field" id="f-bags">
+          <label for="bags" data-t="bags">Number of bags</label>
+          <input class="num" type="text" inputmode="numeric" id="bags">
+          <span class="err" data-t="errNum">Type a number only, for example 50.</span>
+        </div>
+        <div class="field" id="f-gross">
+          <span class="lab" id="grossLab" data-t="gross">Total weight on the scale</span>
+          <div class="seg" role="group" aria-labelledby="grossLab">
+            <button type="button" id="unitKg" aria-pressed="true" data-t="inKg">in kg</button>
+            <button type="button" id="unitMd" aria-pressed="false" data-t="inMaund">in maund</button>
+          </div>
+          <div id="grossKgWrap" class="withunit">
+            <input class="num" type="text" inputmode="decimal" id="grossKg" aria-labelledby="grossLab">
+            <span data-t="kg">kg</span>
+          </div>
+          <div id="grossMdWrap" class="row2 hide">
+            <div class="withunit"><input class="num" type="text" inputmode="decimal" id="grossMd" aria-label="maund"><span data-t="maund">maund</span></div>
+            <div class="withunit"><input class="num" type="text" inputmode="decimal" id="grossMdKg" aria-label="kg"><span data-t="kg">kg</span></div>
+          </div>
+          <span class="hint" data-t="grossHint">1 maund = 40 kg.</span>
+          <span class="err" data-t="errNum">Type a number only, for example 50.</span>
+        </div>
+        <div class="field" id="f-rate">
+          <label for="rate" data-t="rate">Rate per 40 kg (Rs)</label>
+          <input class="num" type="text" inputmode="decimal" id="rate">
+          <span class="err" data-t="errNum">Type a number only, for example 50.</span>
+        </div>
+      </section>
+
+      <section class="sheet" aria-labelledby="h2s">
+        <h2 id="h2s" data-t="s2">2. Cuts written on the parchi</h2>
+        <p class="sub" data-t="s2sub">Leave a box empty if that cut was not made.</p>
+        <div class="field" id="f-bagKg">
+          <label for="bagKg" data-t="bagKg">Empty bag weight (bardana), per bag</label>
+          <div class="withunit"><input class="num" type="text" inputmode="decimal" id="bagKg"><span data-t="kg">kg</span></div>
+          <span class="err" data-t="errNum">Type a number only, for example 50.</span>
+        </div>
+        <div class="field" id="f-kaat">
+          <label for="kaat" data-t="kaat">Weight cut for moisture or dirt (kaat)</label>
+          <div class="seg" role="group" aria-label="kaat unit">
+            <button type="button" id="kaatPer" aria-pressed="true" data-t="per40">kg per 40 kg</button>
+            <button type="button" id="kaatTot" aria-pressed="false" data-t="totalKg">total kg</button>
+          </div>
+          <div class="withunit"><input class="num" type="text" inputmode="decimal" id="kaat"><span data-t="kg">kg</span></div>
+          <span class="err" data-t="errNum">Type a number only, for example 50.</span>
+        </div>
+        <div class="row2">
+          <div class="field" id="f-comm">
+            <label for="comm" data-t="comm">Commission (arhat) %</label>
+            <input class="num" type="text" inputmode="decimal" id="comm">
+            <span class="err" data-t="errPct">Type a number from 0 to 100.</span>
+          </div>
+          <div class="field" id="f-lab">
+            <label for="lab" data-t="lab">Labour per bag (Rs)</label>
+            <input class="num" type="text" inputmode="decimal" id="lab">
+            <span class="err" data-t="errNum">Type a number only, for example 50.</span>
+          </div>
+        </div>
+        <div class="field" id="f-other">
+          <label for="other" data-t="other">Other cuts (Rs)</label>
+          <input class="num" type="text" inputmode="decimal" id="other">
+          <span class="hint" data-t="otherHint">Market fee, weighing fee and the like. Do not add an advance you are paying back.</span>
+          <span class="err" data-t="errNum">Type a number only, for example 50.</span>
+        </div>
+      </section>
+
+      <section class="sheet" aria-labelledby="h3s">
+        <h2 id="h3s" data-t="s3">3. What you were paid</h2>
+        <div class="field" id="f-paid">
+          <label for="paid" data-t="paid">Amount paid or offered (Rs)</label>
+          <input class="num" type="text" inputmode="decimal" id="paid">
+          <span class="hint" data-t="paidHint">Leave empty if you have not been paid yet.</span>
+          <span class="err" data-t="errNum">Type a number only, for example 50.</span>
+        </div>
+      </section>
+
+      <section class="sheet" aria-labelledby="h4s">
+        <h2 id="h4s" data-t="s4">4. Is the moisture cut fair?</h2>
+        <p class="sub" data-t="s4sub">Only if the buyer cut weight for moisture and told you the meter reading.</p>
+        <div class="row2">
+          <div class="field" id="f-mRead">
+            <label for="mRead" data-t="mRead">Meter reading %</label>
+            <input class="num" type="text" inputmode="decimal" id="mRead">
+            <span class="err" data-t="errMoist">Type a number below 100.</span>
+          </div>
+          <div class="field" id="f-mLimit">
+            <label for="mLimit" data-t="mLimit">Allowed moisture %</label>
+            <input class="num" type="text" inputmode="decimal" id="mLimit">
+            <span class="err" data-t="errMoist">Type a number below 100.</span>
+          </div>
+        </div>
+        <span class="hint" data-t="mLimitHint">22% was the limit set for paddy in Tando Muhammad Khan in the 2025 season. Use the limit agreed in your own area.</span>
+        <div class="verdict wait" id="moistOut" aria-live="polite"></div>
+      </section>
+    </form>
+
+    <div class="stack side">
+      <section class="sheet parchi" id="result" aria-labelledby="hr" aria-live="polite">
+        <h2 id="hr" data-t="resTitle">Your parchi, worked out</h2>
+        <ul class="lines" id="lines"></ul>
+        <div class="total">
+          <span class="cap" data-t="shouldGet">You should receive</span>
+          <span class="big n" id="netBig" dir="ltr">Rs 0</span>
+          <span class="words" id="netWords"></span>
+        </div>
+        <div class="verdict wait" id="verdict"></div>
+        <div class="rate" id="rateBox"></div>
+        <div class="field">
+          <span class="lab" data-t="chartTitle">Where the value of your crop went</span>
+          <div class="bar" id="bar" role="img" aria-label="share of crop value"></div>
+          <ul class="legend" id="legend"></ul>
+        </div>
+        <div class="msg" id="warnMsg"></div>
+      </section>
+
+      <section class="sheet" aria-labelledby="h5s">
+        <h2 id="h5s" data-t="s5">Keep it and compare buyers</h2>
+        <div class="field">
+          <label for="buyer" data-t="buyer">Buyer or mill name</label>
+          <input type="text" id="buyer" maxlength="40">
+        </div>
+        <div class="btns">
+          <button type="button" class="btn" id="saveBtn" data-t="save">Save this sale</button>
+          <button type="button" class="btn quiet" id="copyBtn" data-t="copy">Copy summary</button>
+        </div>
+        <div class="msg" id="saveMsg" aria-live="polite"></div>
+        <textarea id="copyBox" readonly aria-label="summary text"></textarea>
+        <h3 class="lab" data-t="savedTitle" style="font-size:16px">Saved sales</h3>
+        <p class="sub" id="savedEmpty" data-t="savedEmpty">Nothing saved yet. Save two or more sales to see which buyer gave the best real rate.</p>
+        <ul class="saved" id="savedList"></ul>
+        <p class="sub" data-t="storeNote">Saved sales stay on this phone only. Nothing is sent anywhere.</p>
+      </section>
+
+      <section class="sheet src" aria-labelledby="h6s">
+        <h2 id="h6s" data-t="srcTitle" style="color:var(--ink)">How this works, and its limits</h2>
+        <p data-t="src1">This page only does arithmetic on the figures you type. It does not know the rules of your mandi and it is not legal advice.</p>
+        <p data-t="src2">Order of the sums: scale weight, minus empty bags, minus kaat, times the rate. Commission is taken as a percent of that value. Then labour and other cuts are taken off.</p>
+        <p data-t="src3">Moisture check: weight after drying = weight × (100 − reading) ÷ (100 − allowed). A meter can be wrong or badly set, so ask to see the reading yourself.</p>
+        <ul>
+          <li><span data-t="srcA">Drying formula: IRRI Rice Knowledge Bank, as given by Agriculture Institute</span> · <a href="https://agriculture.institute/paddy-processing/wet-dry-basis-moisture-content-grains" rel="noopener">agriculture.institute</a></li>
+          <li><span data-t="srcB">22% limit in Tando Muhammad Khan and cuts of 4 to 5 kg per 40 kg: Dawn, 13 October 2025</span> · <a href="https://www.dawn.com/news/1948408" rel="noopener">dawn.com/news/1948408</a></li>
+        </ul>
+        <p data-t="srcDate">Figures looked up on 27 December 2026. Every figure on this page can be changed.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<button type="button" class="dock" id="dock">
+  <span data-t="shouldGet">You should receive</span>
+  <b class="n" id="dockNet" dir="ltr">Rs 0</b>
+</button>
+
+<script>
+"use strict";
+/* ---------- words ---------- */
+var T = {
+en:{
+ title:"Kaat Check", tag:"Check your mandi parchi before you take the money.",
+ exampleNote:"These are example figures. Type your own parchi over them.", clear:"Clear all",
+ s1:"1. Your lot", crop:"Crop", cropPaddy:"Paddy (munji)", cropWheat:"Wheat", cropCotton:"Cotton (phutti)", cropMaize:"Maize", cropOther:"Other crop",
+ bags:"Number of bags", gross:"Total weight on the scale", inKg:"in kg", inMaund:"in maund", kg:"kg", maund:"maund",
+ grossHint:"1 maund = 40 kg.", rate:"Rate per 40 kg (Rs)",
+ s2:"2. Cuts written on the parchi", s2sub:"Leave a box empty if that cut was not made.",
+ bagKg:"Empty bag weight (bardana), per bag", kaat:"Weight cut for moisture or dirt (kaat)", per40:"kg per 40 kg", totalKg:"total kg",
+ comm:"Commission (arhat) %", lab:"Labour per bag (Rs)", other:"Other cuts (Rs)",
+ otherHint:"Market fee, weighing fee and the like. Do not add an advance you are paying back.",
+ s3:"3. What you were paid", paid:"Amount paid or offered (Rs)", paidHint:"Leave empty if you have not been paid yet.",
+ s4:"4. Is the moisture cut fair?", s4sub:"Only if the buyer cut weight for moisture and told you the meter reading.",
+ mRead:"Meter reading %", mLimit:"Allowed moisture %",
+ mLimitHint:"22% was the limit set for paddy in Tando Muhammad Khan in the 2025 season. Use the limit agreed in your own area.",
+ errNum:"Type a number only, for example 50.", errPct:"Type a number from 0 to 100.", errMoist:"Type a number below 100.",
+ resTitle:"Your parchi, worked out", shouldGet:"You should receive",
+ lScale:"Weight on the scale", lBags:"Empty bags", lKaat:"Kaat", lPaidW:"Weight you are paid for", lValue:"Value at the rate",
+ lComm:"Commission", lLab:"Labour", lOther:"Other cuts",
+ vWait:"Type the amount you were paid in step 3 to see if it matches.",
+ vShort:"You are {x} short.", vShortP:"Ask the buyer which cut this money went to, and have it written on the parchi.",
+ vOk:"The payment matches the parchi.", vOkP:"The sums are right. Whether each cut is fair is a separate question: look at the real rate below.",
+ vOver:"You got {x} more than these figures give.", vOverP:"Check the figures you typed against the parchi.",
+ realRate:"Real rate for every 40 kg you brought", toldRate:"Rate you were told: {r}", lostPct:"{p}% of your crop's value went in cuts.",
+ chartTitle:"Where the value of your crop went", gYou:"You receive", gWeight:"Weight cuts (bags and kaat)", gCash:"Cash cuts (commission, labour, other)", gMissing:"Not explained by the parchi",
+ wNeg:"The cuts are more than the weight or the value. Check the figures.", wNone:"Type the bags, the weight and the rate to begin.",
+ mNeed:"Type the meter reading and the allowed moisture.",
+ mNone:"The reading is at or below the allowed moisture, so drying explains no cut at all.",
+ mDry:"Drying from {m}% to {l}% takes {k} kg out of every 40 kg.",
+ mOver:"The buyer cut {b} kg per 40 kg. That is {e} kg more than drying explains, worth about {v} on this lot.",
+ mFair:"The buyer cut {b} kg per 40 kg. That is within what drying explains.",
+ mBagNote:"The kaat on this parchi may also cover dirt or broken grain. Ask what each kg was cut for.",
+ s5:"Keep it and compare buyers", buyer:"Buyer or mill name", save:"Save this sale", copy:"Copy summary",
+ saved:"Saved.", copied:"Copied. Paste it in a message.", copyFail:"Press and hold the text below to copy it.", saveNeed:"Type the weight and the rate first.",
+ savedTitle:"Saved sales", savedEmpty:"Nothing saved yet. Save two or more sales to see which buyer gave the best real rate.",
+ storeNote:"Saved sales stay on this phone only. Nothing is sent anywhere.", del:"Remove", best:"Best rate", noName:"Buyer not named",
+ per40short:"per 40 kg", bagsWord:"bags", rs:"Rs", lakh:"lakh", crore:"crore",
+ srcTitle:"How this works, and its limits",
+ src1:"This page only does arithmetic on the figures you type. It does not know the rules of your mandi and it is not legal advice.",
+ src2:"Order of the sums: scale weight, minus empty bags, minus kaat, times the rate. Commission is taken as a percent of that value. Then labour and other cuts are taken off.",
+ src3:"Moisture check: weight after drying = weight × (100 − reading) ÷ (100 − allowed). A meter can be wrong or badly set, so ask to see the reading yourself.",
+ srcA:"Drying formula: IRRI Rice Knowledge Bank, as given by Agriculture Institute",
+ srcB:"22% limit in Tando Muhammad Khan and cuts of 4 to 5 kg per 40 kg: Dawn, 13 October 2025",
+ srcDate:"Figures looked up on 27 December 2026. Every figure on this page can be changed.",
+ sumShould:"Should receive", sumPaid:"Paid", sumShort:"short", sumMore:"more", sumAt:"at", langBtn:"اردو"
+},
+ur:{
+ title:"کاٹ چیک", tag:"پیسے لینے سے پہلے اپنی منڈی کی پرچی خود جانچیں۔",
+ exampleNote:"یہ مثال کے ہندسے ہیں۔ ان کی جگہ اپنی پرچی کے ہندسے لکھیں۔", clear:"سب صاف کریں",
+ s1:"1۔ آپ کا مال", crop:"فصل", cropPaddy:"دھان (مونجی)", cropWheat:"گندم", cropCotton:"کپاس (پھٹی)", cropMaize:"مکئی", cropOther:"کوئی اور فصل",
+ bags:"بوریوں کی تعداد", gross:"کانٹے پر کل وزن", inKg:"کلو میں", inMaund:"من میں", kg:"کلو", maund:"من",
+ grossHint:"1 من = 40 کلو۔", rate:"ریٹ فی 40 کلو (روپے)",
+ s2:"2۔ پرچی پر لکھی کٹوتیاں", s2sub:"جو کٹوتی نہیں ہوئی اس کا خانہ خالی چھوڑ دیں۔",
+ bagKg:"خالی بوری (باردانہ) کا وزن، فی بوری", kaat:"نمی یا مٹی کی وجہ سے وزن کی کاٹ", per40:"کلو فی 40 کلو", totalKg:"کل کلو",
+ comm:"کمیشن (آڑھت) فیصد", lab:"مزدوری فی بوری (روپے)", other:"دوسری کٹوتیاں (روپے)",
+ otherHint:"مارکیٹ فیس، تلائی وغیرہ۔ جو ایڈوانس آپ واپس کر رہے ہیں وہ یہاں نہ لکھیں۔",
+ s3:"3۔ آپ کو کتنے پیسے ملے", paid:"جو رقم ملی یا بتائی گئی (روپے)", paidHint:"اگر ابھی پیسے نہیں ملے تو خالی چھوڑ دیں۔",
+ s4:"4۔ کیا نمی کی کاٹ ٹھیک ہے؟", s4sub:"صرف تب بھریں جب خریدار نے نمی کی وجہ سے وزن کاٹا ہو اور میٹر کی ریڈنگ بتائی ہو۔",
+ mRead:"میٹر کی ریڈنگ فیصد", mLimit:"منظور شدہ نمی فیصد",
+ mLimitHint:"2025 کے سیزن میں ٹنڈو محمد خان میں دھان کے لیے 22 فیصد کی حد طے ہوئی تھی۔ اپنے علاقے میں طے شدہ حد لکھیں۔",
+ errNum:"صرف ہندسہ لکھیں، مثلاً 50۔", errPct:"0 سے 100 تک کا ہندسہ لکھیں۔", errMoist:"100 سے کم ہندسہ لکھیں۔",
+ resTitle:"آپ کی پرچی کا حساب", shouldGet:"آپ کو ملنا چاہیے",
+ lScale:"کانٹے کا وزن", lBags:"خالی بوریاں", lKaat:"کاٹ", lPaidW:"جس وزن کے پیسے بنتے ہیں", lValue:"ریٹ کے حساب سے قیمت",
+ lComm:"کمیشن", lLab:"مزدوری", lOther:"دوسری کٹوتیاں",
+ vWait:"قدم 3 میں ملنے والی رقم لکھیں تاکہ پتا چلے حساب ٹھیک ہے یا نہیں۔",
+ vShort:"آپ کو {x} کم ملے ہیں۔", vShortP:"خریدار سے پوچھیں یہ رقم کس مد میں کٹی، اور پرچی پر لکھوائیں۔",
+ vOk:"رقم پرچی کے حساب کے مطابق ہے۔", vOkP:"جمع تفریق ٹھیک ہے۔ ہر کٹوتی جائز ہے یا نہیں، یہ الگ سوال ہے: نیچے اصل ریٹ دیکھیں۔",
+ vOver:"آپ کو ان ہندسوں کے حساب سے {x} زیادہ ملے ہیں۔", vOverP:"لکھے ہوئے ہندسے پرچی سے ملا کر دیکھیں۔",
+ realRate:"لائے ہوئے ہر 40 کلو پر اصل ریٹ", toldRate:"جو ریٹ بتایا گیا: {r}", lostPct:"آپ کی فصل کی قیمت کا {p} فیصد کٹوتیوں میں گیا۔",
+ chartTitle:"آپ کی فصل کی قیمت کہاں گئی", gYou:"آپ کو ملا", gWeight:"وزن کی کٹوتی (بوریاں اور کاٹ)", gCash:"نقد کٹوتی (کمیشن، مزدوری، دیگر)", gMissing:"جس کا پرچی میں حساب نہیں",
+ wNeg:"کٹوتیاں وزن یا قیمت سے زیادہ ہیں۔ ہندسے دوبارہ دیکھیں۔", wNone:"شروع کرنے کے لیے بوریاں، وزن اور ریٹ لکھیں۔",
+ mNeed:"میٹر کی ریڈنگ اور منظور شدہ نمی لکھیں۔",
+ mNone:"ریڈنگ منظور شدہ نمی کے برابر یا اس سے کم ہے، اس لیے سُکھانے کے حساب سے کوئی کاٹ نہیں بنتی۔",
+ mDry:"{m} فیصد سے {l} فیصد تک سُکھانے پر ہر 40 کلو میں سے {k} کلو کم ہوتا ہے۔",
+ mOver:"خریدار نے فی 40 کلو {b} کلو کاٹا۔ یہ سُکھانے کے حساب سے {e} کلو زیادہ ہے، جو اس مال پر تقریباً {v} بنتا ہے۔",
+ mFair:"خریدار نے فی 40 کلو {b} کلو کاٹا۔ یہ سُکھانے کے حساب کے اندر ہے۔",
+ mBagNote:"اس پرچی کی کاٹ میں مٹی یا ٹوٹے دانے کی کٹوتی بھی شامل ہو سکتی ہے۔ پوچھیں ہر کلو کس وجہ سے کٹا۔",
+ s5:"محفوظ کریں اور خریداروں کا موازنہ کریں", buyer:"خریدار یا مل کا نام", save:"یہ سودا محفوظ کریں", copy:"خلاصہ کاپی کریں",
+ saved:"محفوظ ہو گیا۔", copied:"کاپی ہو گیا۔ اب پیغام میں پیسٹ کریں۔", copyFail:"نیچے لکھی عبارت کو دبا کر رکھیں اور کاپی کریں۔", saveNeed:"پہلے وزن اور ریٹ لکھیں۔",
+ savedTitle:"محفوظ سودے", savedEmpty:"ابھی کچھ محفوظ نہیں۔ دو یا زیادہ سودے محفوظ کریں تو پتا چلے گا کس خریدار نے بہتر اصل ریٹ دیا۔",
+ storeNote:"محفوظ سودے صرف اسی فون میں رہتے ہیں۔ کہیں بھیجے نہیں جاتے۔", del:"ہٹائیں", best:"بہترین ریٹ", noName:"خریدار کا نام نہیں لکھا",
+ per40short:"فی 40 کلو", bagsWord:"بوریاں", rs:"روپے", lakh:"لاکھ", crore:"کروڑ",
+ srcTitle:"یہ کیسے کام کرتا ہے، اور اس کی حدود",
+ src1:"یہ صفحہ صرف آپ کے لکھے ہندسوں کا حساب کرتا ہے۔ اسے آپ کی منڈی کے قاعدے معلوم نہیں اور یہ قانونی مشورہ نہیں۔",
+ src2:"حساب کی ترتیب: کانٹے کا وزن، منفی خالی بوریاں، منفی کاٹ، ضرب ریٹ۔ کمیشن اسی قیمت کا فیصد ہے۔ پھر مزدوری اور دوسری کٹوتیاں نکلتی ہیں۔",
+ src3:"نمی کا حساب: سُکھانے کے بعد وزن = وزن × (100 − ریڈنگ) ÷ (100 − منظور شدہ نمی)۔ میٹر غلط بھی ہو سکتا ہے، اس لیے ریڈنگ خود دیکھیں۔",
+ srcA:"سُکھانے کا فارمولا: اِرّی رائس نالج بینک، بحوالہ ایگریکلچر انسٹیٹیوٹ",
+ srcB:"ٹنڈو محمد خان میں 22 فیصد کی حد اور فی 40 کلو 4 سے 5 کلو کٹوتی: ڈان، 13 اکتوبر 2025",
+ srcDate:"ہندسے 27 دسمبر 2026 کو دیکھے گئے۔ اس صفحے کا ہر ہندسہ بدلا جا سکتا ہے۔",
+ sumShould:"ملنا چاہیے", sumPaid:"ملا", sumShort:"کم", sumMore:"زیادہ", sumAt:"ریٹ", langBtn:"English"
+}};
+
+/* ---------- pure sums ---------- */
+var KC = {};
+KC.MAX = 1e9;
+/* Reads a typed number. Accepts Latin, Urdu and Arabic digits, commas and spaces. */
+KC.parseNum = function(raw){
+  var s = String(raw == null ? "" : raw).trim();
+  if (s === "") return {ok:true, empty:true, v:0};
+  s = s.replace(/[\u06F0-\u06F9]/g, function(c){ return String(c.charCodeAt(0) - 0x06F0); })
+       .replace(/[\u0660-\u0669]/g, function(c){ return String(c.charCodeAt(0) - 0x0660); })
+       .replace(/\u066B/g, ".").replace(/[\u066C,\s\u00A0]/g, "");
+  if (!/^(\d+\.?\d*|\.\d+)$/.test(s)) return {ok:false, empty:false, v:0};
+  var v = parseFloat(s);
+  if (!isFinite(v) || v > KC.MAX) return {ok:false, empty:false, v:0};
+  return {ok:true, empty:false, v:v};
+};
+/* All figures in kg and rupees. Returns every line of the worked parchi. */
+KC.calc = function(i){
+  var gross = i.grossKg || 0, bags = i.bags || 0, rate = i.rate || 0;
+  var bardana = Math.min(gross, bags * (i.bagKg || 0));
+  var afterBag = gross - bardana;
+  var kaat = i.kaatMode === "total" ? (i.kaat || 0) : afterBag * (i.kaat || 0) / 40;
+  var clipped = kaat > afterBag || bags * (i.bagKg || 0) > gross;
+  kaat = Math.min(kaat, afterBag);
+  var netKg = afterBag - kaat;
+  var value = netKg * rate / 40;
+  var comm = value * (i.comm || 0) / 100;
+  var labour = bags * (i.lab || 0);
+  var other = i.other || 0;
+  var net = value - comm - labour - other;
+  var full = gross * rate / 40;
+  return {gross:gross, bardana:bardana, afterBag:afterBag, kaat:kaat, netKg:netKg, value:value,
+          comm:comm, labour:labour, other:other, net:net, full:full, clipped:clipped,
+          kaatPer40: afterBag > 0 ? kaat / afterBag * 40 : 0};
+};
+/* kg that drying removes from every 40 kg when moisture falls from reading to limit (wet basis). */
+KC.dryCut40 = function(reading, limit){
+  if (!(reading < 100) || !(limit < 100) || reading <= limit) return 0;
+  return 40 * (1 - (100 - reading) / (100 - limit));
+};
+KC.realRate = function(money, grossKg){ return grossKg > 0 ? money / grossKg * 40 : 0; };
+/* South Asian digit grouping: 1234567 -> 12,34,567 */
+KC.group = function(n){
+  var neg = n < 0, s = String(Math.round(Math.abs(n)));
+  if (s.length > 3){
+    var last = s.slice(-3), rest = s.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ",");
+    s = rest + "," + last;
+  }
+  return (neg && s !== "0" ? "\u2212" : "") + s;
+};
+KC.dec = function(n, places){
+  var p = Math.pow(10, places == null ? 1 : places), r = Math.round(n * p) / p;
+  var whole = Math.trunc(Math.abs(r)), frac = Math.round((Math.abs(r) - whole) * p);
+  var out = KC.group(whole) + (frac ? "." + String(frac).padStart(String(p).length - 1, "0").replace(/0+$/, "") : "");
+  return (r < 0 ? "\u2212" : "") + out;
+};
+/* 250000 -> {n:"2.5", unit:"lakh"}; below one lakh -> null */
+KC.lakh = function(n){
+  var a = Math.abs(n);
+  if (a >= 1e7) return {n:KC.dec(a / 1e7, 2), unit:"crore"};
+  if (a >= 1e5) return {n:KC.dec(a / 1e5, 2), unit:"lakh"};
+  return null;
+};
+window.KC = KC;
+
+/* ---------- state ---------- */
+var EXAMPLE = {crop:"paddy", bags:"50", unit:"kg", grossKg:"3250", grossMd:"", grossMdKg:"", rate:"2900",
+  bagKg:"1", kaatMode:"per40", kaat:"3", comm:"2", lab:"20", other:"", paid:"205000", mRead:"26", mLimit:"22", buyer:""};
+var BLANK = {crop:"paddy", bags:"", unit:"kg", grossKg:"", grossMd:"", grossMdKg:"", rate:"",
+  bagKg:"", kaatMode:"per40", kaat:"", comm:"", lab:"", other:"", paid:"", mRead:"", mLimit:"22", buyer:""};
+var state = {lang:"en", form:Object.assign({}, EXAMPLE), saved:[], example:true};
+var KEY = "kaatcheck.v1";
+function load(){
+  try{
+    var raw = window.localStorage.getItem(KEY);
+    if (!raw) return;
+    var d = JSON.parse(raw);
+    if (d && typeof d === "object"){
+      if (d.lang === "ur" || d.lang === "en") state.lang = d.lang;
+      if (d.form && typeof d.form === "object"){ state.form = Object.assign({}, BLANK, d.form); state.example = !!d.example; }
+      if (Array.isArray(d.saved)) state.saved = d.saved.filter(function(s){ return s && typeof s.real === "number"; }).slice(0, 30);
+    }
+  }catch(e){}
+}
+function store(){
+  try{ window.localStorage.setItem(KEY, JSON.stringify({lang:state.lang, form:state.form, saved:state.saved, example:state.example})); }catch(e){}
+}
+
+/* ---------- helpers ---------- */
+function $(id){ return document.getElementById(id); }
+function t(k){ return T[state.lang][k] != null ? T[state.lang][k] : T.en[k]; }
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function num(s){ return '<span class="n" dir="ltr">' + s + '</span>'; }
+function rsHtml(n){ return state.lang === "ur" ? num(KC.group(n)) + " " + t("rs") : num(t("rs") + " " + KC.group(n)); }
+function kgHtml(n){ return num(KC.dec(n, 1)) + " " + t("kg"); }
+function negKg(n){ return n >= 0.05 ? num("\u2212" + KC.dec(n, 1)) + " " + t("kg") : kgHtml(0); }
+function negRs(n){ var r = Math.round(n); if (r < 1) return rsHtml(0); return state.lang === "ur" ? num("\u2212" + KC.group(r)) + " " + t("rs") : num("\u2212" + t("rs") + " " + KC.group(r)); }
+function rsText(n){ return state.lang === "ur" ? "\u2066" + KC.group(n) + "\u2069 " + t("rs") : t("rs") + " " + KC.group(n); }
+function kgText(n){ return (state.lang === "ur" ? "\u2066" + KC.dec(n, 1) + "\u2069" : KC.dec(n, 1)) + " " + t("kg"); }
+function fill(str, map){ return str.replace(/\{(\w)\}/g, function(_, k){ return map[k]; }); }
+function maundHtml(kg){
+  var m = Math.floor(kg / 40 + 1e-9), r = kg - m * 40;
+  if (r < 0.05) r = 0;
+  return num(KC.group(m)) + " " + t("maund") + (r ? " " + num(KC.dec(r, 1)) + " " + t("kg") : "");
+}
+
+/* ---------- read the form ---------- */
+var NUMS = ["bags","grossKg","grossMd","grossMdKg","rate","bagKg","kaat","comm","lab","other","paid","mRead","mLimit"];
+var FIELD_OF = {grossKg:"gross", grossMd:"gross", grossMdKg:"gross"};
+function readForm(){
+  var f = state.form, p = {}, bad = {};
+  NUMS.forEach(function(id){
+    var hidden = (id === "grossKg" && f.unit !== "kg") || ((id === "grossMd" || id === "grossMdKg") && f.unit !== "maund");
+    var r = hidden ? {ok:true, empty:true, v:0} : KC.parseNum(f[id]);
+    if (r.ok && id === "comm" && r.v > 100) r = {ok:false, empty:false, v:0};
+    if (r.ok && (id === "mRead" || id === "mLimit") && !r.empty && r.v >= 100) r = {ok:false, empty:false, v:0};
+    p[id] = r;
+    if (!r.ok) bad[FIELD_OF[id] || id] = true;
+  });
+  ["bags","gross","rate","bagKg","kaat","comm","lab","other","paid","mRead","mLimit"].forEach(function(k){
+    $("f-" + k).classList.toggle("bad", !!bad[k]);
+  });
+  var grossKg = f.unit === "kg" ? p.grossKg.v : p.grossMd.v * 40 + p.grossMdKg.v;
+  return {p:p, inp:{grossKg:grossKg, bags:p.bags.v, rate:p.rate.v, bagKg:p.bagKg.v, kaat:p.kaat.v,
+    kaatMode:f.kaatMode, comm:p.comm.v, lab:p.lab.v, other:p.other.v}};
+}
+
+/* ---------- draw ---------- */
+var last = null;
+function render(){
+  var rd = readForm(), c = KC.calc(rd.inp), p = rd.p, f = state.form;
+  var paidOn = !p.paid.empty && p.paid.ok, paid = p.paid.v;
+  var net = Math.round(c.net);
+  var hasLot = c.gross > 0 && rd.inp.rate > 0;
+
+  var rows = [
+    [t("lScale"), kgHtml(c.gross) + (c.gross >= 40 ? ' <span class="sub">(' + maundHtml(c.gross) + ')</span>' : ""), ""],
+    [t("lBags"), negKg(c.bardana), ""],
+    [t("lKaat"), negKg(c.kaat), ""],
+    [t("lPaidW"), kgHtml(c.netKg), "key"],
+    [t("lValue"), rsHtml(Math.round(c.value)), ""],
+    [t("lComm"), negRs(c.comm), ""],
+    [t("lLab"), negRs(c.labour), ""],
+    [t("lOther"), negRs(c.other), ""]
+  ];
+  $("lines").innerHTML = rows.map(function(r){ return '<li class="' + r[2] + '"><span>' + esc(r[0]) + '</span><span>' + r[1] + '</span></li>'; }).join("");
+
+  var netStr = "Rs " + KC.group(net);
+  $("netBig").textContent = netStr;
+  $("dockNet").textContent = netStr;
+  var lk = KC.lakh(net);
+  $("netWords").innerHTML = lk ? num((net < 0 ? "\u2212" : "") + lk.n) + " " + t(lk.unit) + " " + t("rs") : "";
+
+  var v = $("verdict");
+  if (!hasLot){ v.className = "verdict wait"; v.innerHTML = "<p>" + esc(t("wNone")) + "</p>"; }
+  else if (!paidOn){ v.className = "verdict wait"; v.innerHTML = "<p>" + esc(t("vWait")) + "</p>"; }
+  else {
+    var diff = net - Math.round(paid);
+    if (diff >= 1){ v.className = "verdict short"; v.innerHTML = "<strong>" + fill(esc(t("vShort")), {x:rsHtml(diff)}) + "</strong><p>" + esc(t("vShortP")) + "</p>"; }
+    else if (diff <= -1){ v.className = "verdict wait"; v.innerHTML = "<strong>" + fill(esc(t("vOver")), {x:rsHtml(-diff)}) + "</strong><p>" + esc(t("vOverP")) + "</p>"; }
+    else { v.className = "verdict ok"; v.innerHTML = "<strong>" + esc(t("vOk")) + "</strong><p>" + esc(t("vOkP")) + "</p>"; }
+  }
+
+  var money = paidOn ? Math.round(paid) : net;
+  var real = KC.realRate(money, c.gross);
+  var rb = $("rateBox");
+  if (hasLot){
+    var lost = c.full > 0 ? Math.max(0, (1 - money / c.full) * 100) : 0;
+    rb.innerHTML = "<span>" + esc(t("realRate")) + "</span><b class=\"n\" dir=\"ltr\">Rs " + KC.group(real) + "</b>" +
+      '<span class="sub">' + fill(esc(t("toldRate")), {r:rsHtml(rd.inp.rate)}) + " · " + fill(esc(t("lostPct")), {p:num(KC.dec(lost, 1))}) + "</span>";
+  } else rb.innerHTML = "";
+
+  /* bar: shares of the value the whole scale weight would fetch at the quoted rate */
+  var segs = [
+    ["c1", t("gYou"), Math.max(0, money)],
+    ["c2", t("gWeight"), Math.max(0, (c.bardana + c.kaat) * rd.inp.rate / 40)],
+    ["c3", t("gCash"), Math.max(0, c.comm + c.labour + c.other)],
+    ["c4", t("gMissing"), paidOn ? Math.max(0, net - Math.round(paid)) : 0]
+  ];
+  var sum = segs.reduce(function(a, s){ return a + s[2]; }, 0);
+  $("bar").innerHTML = sum > 0 ? segs.filter(function(s){ return s[2] > 0; }).map(function(s){
+    return '<i class="' + s[0] + '" style="width:' + (s[2] / sum * 100).toFixed(2) + '%"></i>'; }).join("") : "";
+  $("legend").innerHTML = segs.filter(function(s, k){ return k < 3 || s[2] > 0; }).map(function(s){
+    return '<li><span class="sw ' + s[0] + '"></span><span>' + esc(s[1]) + '</span><span>' + rsHtml(Math.round(s[2])) + '</span></li>'; }).join("");
+
+  $("warnMsg").style.color = "var(--accent)";
+  $("warnMsg").textContent = hasLot && (c.clipped || c.net < 0) ? t("wNeg") : "";
+
+  /* moisture */
+  var mo = $("moistOut"), cut = 0;
+  if (p.mRead.empty || p.mLimit.empty || !p.mRead.ok || !p.mLimit.ok){ mo.className = "verdict wait"; mo.innerHTML = "<p>" + esc(t("mNeed")) + "</p>"; }
+  else {
+    cut = KC.dryCut40(p.mRead.v, p.mLimit.v);
+    var b = c.kaatPer40, html, cls = "verdict wait";
+    if (cut <= 0){ html = "<p>" + esc(t("mNone")) + "</p>"; if (b > 0.005) { cls = "verdict short"; } }
+    else html = "<p>" + fill(esc(t("mDry")), {m:num(KC.dec(p.mRead.v, 1)), l:num(KC.dec(p.mLimit.v, 1)), k:num(KC.dec(cut, 2))}) + "</p>";
+    if (hasLot && b > 0.005){
+      var extra = b - cut;
+      if (extra > 0.05){
+        cls = "verdict short";
+        var worth = extra * c.afterBag / 40 * rd.inp.rate / 40;
+        html += "<strong>" + fill(esc(t("mOver")), {b:num(KC.dec(b, 2)), e:num(KC.dec(extra, 2)), v:rsHtml(Math.round(worth))}) + "</strong><p>" + esc(t("mBagNote")) + "</p>";
+      } else { cls = "verdict ok"; html += "<strong>" + fill(esc(t("mFair")), {b:num(KC.dec(b, 2))}) + "</strong>"; }
+    }
+    mo.className = cls; mo.innerHTML = html;
+  }
+
+  last = {c:c, inp:rd.inp, net:net, paidOn:paidOn, paid:Math.round(paid), real:real, hasLot:hasLot};
+  $("exampleText").classList.toggle("hide", !state.example);
+  $("exampleNote").classList.toggle("plain", !state.example);
+}
+
+function renderSaved(){
+  var list = state.saved, ul = $("savedList");
+  $("savedEmpty").classList.toggle("hide", list.length > 0);
+  var max = list.reduce(function(a, s){ return Math.max(a, s.real); }, 0);
+  ul.innerHTML = list.map(function(s){
+    var best = list.length > 1 && s.real === max && max > 0;
+    return '<li><div class="top"><b>' + esc(s.buyer || t("noName")) + '</b><button type="button" class="del" data-del="' + esc(s.id) + '">' + esc(t("del")) + '</button></div>' +
+      '<div class="cmp' + (best ? " best" : "") + '"><div class="track"><i style="width:' + (max > 0 ? Math.max(2, s.real / max * 100) : 0).toFixed(1) + '%"></i></div>' +
+      num("Rs " + KC.group(s.real)) + (best ? '<span class="tag">' + esc(t("best")) + '</span>' : "") + '</div>' +
+      '<div class="meta">' + esc(t("crop" + s.crop.charAt(0).toUpperCase() + s.crop.slice(1))) + " · " + kgHtml(s.gross) + " · " + esc(t("per40short")) + " " + rsHtml(s.rate) + " · " + num(esc(s.date)) + '</div></li>';
+  }).join("");
+}
+
+function summaryText(){
+  var L = last, c = L.c, f = state.form, lines = [];
+  var cropName = t("crop" + f.crop.charAt(0).toUpperCase() + f.crop.slice(1));
+  lines.push(t("title") + " · " + cropName + (f.buyer.trim() ? " · " + f.buyer.trim() : ""));
+  lines.push(t("lScale") + ": " + kgText(c.gross) + " (" + (state.lang === "ur" ? "\u2066" + KC.group(L.inp.bags) + "\u2069" : KC.group(L.inp.bags)) + " " + t("bagsWord") + ")");
+  lines.push(t("lBags") + ": \u2212" + kgText(c.bardana) + " · " + t("lKaat") + ": \u2212" + kgText(c.kaat));
+  lines.push(t("lPaidW") + ": " + kgText(c.netKg) + " · " + t("sumAt") + " " + rsText(L.inp.rate) + " " + t("per40short") + " = " + rsText(Math.round(c.value)));
+  lines.push(t("lComm") + ": \u2212" + rsText(c.comm) + " · " + t("lLab") + ": \u2212" + rsText(c.labour) + " · " + t("lOther") + ": \u2212" + rsText(c.other));
+  lines.push(t("sumShould") + ": " + rsText(L.net));
+  if (L.paidOn){
+    var d = L.net - L.paid;
+    lines.push(t("sumPaid") + ": " + rsText(L.paid) + (d >= 1 ? " (" + rsText(d) + " " + t("sumShort") + ")" : d <= -1 ? " (" + rsText(-d) + " " + t("sumMore") + ")" : ""));
+  }
+  lines.push(t("realRate") + ": " + rsText(L.real));
+  return lines.join("\n");
+}
+
+/* ---------- language ---------- */
+function applyLang(){
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === "ur" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-t]").forEach(function(el){ el.textContent = t(el.getAttribute("data-t")); });
+  $("langBtn").textContent = t("langBtn");
+  $("grossMd").setAttribute("aria-label", t("maund"));
+  $("grossMdKg").setAttribute("aria-label", t("kg"));
+}
+
+/* ---------- wiring ---------- */
+var INPUT_IDS = NUMS.concat(["crop","buyer"]);
+function pushForm(){
+  var f = state.form;
+  INPUT_IDS.forEach(function(id){ $(id).value = f[id] == null ? "" : f[id]; });
+  $("unitKg").setAttribute("aria-pressed", String(f.unit === "kg"));
+  $("unitMd").setAttribute("aria-pressed", String(f.unit === "maund"));
+  $("grossKgWrap").classList.toggle("hide", f.unit !== "kg");
+  $("grossMdWrap").classList.toggle("hide", f.unit !== "maund");
+  $("kaatPer").setAttribute("aria-pressed", String(f.kaatMode === "per40"));
+  $("kaatTot").setAttribute("aria-pressed", String(f.kaatMode === "total"));
+}
+function changed(){ render(); store(); }
+function init(){
+  load(); applyLang(); pushForm(); render(); renderSaved();
+
+  INPUT_IDS.forEach(function(id){
+    $(id).addEventListener("input", function(){
+      state.form[id] = $(id).value;
+      if (id !== "buyer" && id !== "crop") state.example = false;
+      changed();
+    });
+  });
+  $("form").addEventListener("submit", function(e){ e.preventDefault(); });
+
+  $("unitKg").addEventListener("click", function(){ setUnit("kg"); });
+  $("unitMd").addEventListener("click", function(){ setUnit("maund"); });
+  function setUnit(u){
+    var f = state.form;
+    if (f.unit === u) return;
+    /* carry the weight across so nothing typed is lost */
+    if (u === "maund"){
+      var r = KC.parseNum(f.grossKg);
+      if (r.ok && !r.empty){ var m = Math.floor(r.v / 40 + 1e-9), k = Math.round((r.v - m * 40) * 100) / 100; f.grossMd = String(m); f.grossMdKg = k ? String(k) : ""; }
+    } else {
+      var a = KC.parseNum(f.grossMd), b = KC.parseNum(f.grossMdKg);
+      if (a.ok && b.ok && !(a.empty && b.empty)) f.grossKg = String(Math.round((a.v * 40 + b.v) * 100) / 100);
+    }
+    f.unit = u; pushForm(); changed();
+  }
+  $("kaatPer").addEventListener("click", function(){ state.form.kaatMode = "per40"; pushForm(); changed(); });
+  $("kaatTot").addEventListener("click", function(){ state.form.kaatMode = "total"; pushForm(); changed(); });
+
+  $("langBtn").addEventListener("click", function(){
+    state.lang = state.lang === "en" ? "ur" : "en";
+    applyLang(); render(); renderSaved(); store();
+    $("saveMsg").textContent = ""; $("copyBox").classList.remove("show");
+  });
+  $("clearBtn").addEventListener("click", function(){
+    state.form = Object.assign({}, BLANK); state.example = false;
+    pushForm(); changed(); $("bags").focus();
+  });
+  $("dock").addEventListener("click", function(){ $("result").scrollIntoView({block:"start"}); });
+
+  $("saveBtn").addEventListener("click", function(){
+    var m = $("saveMsg");
+    if (!last || !last.hasLot){ m.style.color = "var(--accent)"; m.textContent = t("saveNeed"); return; }
+    var d = new Date(), mon = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()];
+    state.saved.unshift({id:String(d.getTime()) + Math.floor(Math.random() * 1000), buyer:state.form.buyer.trim().slice(0, 40), crop:state.form.crop,
+      gross:last.c.gross, rate:last.inp.rate, real:Math.round(last.real), date:d.getDate() + " " + mon + " " + d.getFullYear()});
+    state.saved = state.saved.slice(0, 30);
+    renderSaved(); store();
+    m.style.color = "var(--ok)"; m.textContent = t("saved");
+  });
+  $("savedList").addEventListener("click", function(e){
+    var b = e.target.closest("[data-del]");
+    if (!b) return;
+    var id = b.getAttribute("data-del");
+    state.saved = state.saved.filter(function(s){ return s.id !== id; });
+    renderSaved(); store(); $("saveMsg").textContent = "";
+  });
+  $("copyBtn").addEventListener("click", function(){
+    var m = $("saveMsg"), box = $("copyBox");
+    if (!last || !last.hasLot){ m.style.color = "var(--accent)"; m.textContent = t("saveNeed"); return; }
+    var txt = summaryText();
+    box.value = txt; box.classList.add("show");
+    function fail(){ m.style.color = "var(--ink)"; m.textContent = t("copyFail"); try{ box.focus(); box.select(); }catch(e){} }
+    try{
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){ m.style.color = "var(--ok)"; m.textContent = t("copied"); }, fail);
+      } else fail();
+    }catch(e){ fail(); }
+  });
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+</script>
+</body>
+</html>
